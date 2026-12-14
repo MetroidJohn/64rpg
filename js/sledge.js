@@ -42,13 +42,62 @@ function buildSledge(){
   torso.add(fm(new THREE.BoxGeometry(.02,.32,.03),skinD,0,.16,.37));
   torso.add(fm(new THREE.CylinderGeometry(.17,.22,.22,6),skin,0,1.02,0));
   [-1,1].forEach(s=>{const tp=fm(new THREE.BoxGeometry(.34,.13,.3),skin,s*.27,.95,-.02);tp.rotation.z=s*-.42;torso.add(tp)});
-  /* tan leather mane: back mantle with fringe, shaggy flaps around the neck, chest strap */
-  const mant=fm(new THREE.CylinderGeometry(.68,.76,.95,8,1,true,Math.PI*.58,Math.PI*.84).translate(0,-.47,0),mane,0,.98,0);mant.scale.z=.85;torso.add(mant);
-  for(let i=0;i<11;i++){const th=Math.PI*.6+i*(Math.PI*.8/10);const f=fm(new THREE.ConeGeometry(.06,.22,3),i%2?maneD:mane,Math.sin(th)*.76,-.06,Math.cos(th)*.76*.85);f.rotation.x=Math.PI;torso.add(f)}
-  for(let i=0;i<5;i++){const th=Math.PI*.72+i*(Math.PI*.56/4);torso.add(fm(new THREE.BoxGeometry(.03,.5,.02),belt,Math.sin(th)*.71,.55,Math.cos(th)*.71*.85))}
-  for(let i=0;i<11;i++){const th=Math.PI*.32+i*(Math.PI*1.36/10);const pv=new THREE.Group();pv.position.set(0,1.0,0);pv.rotation.y=th;torso.add(pv);
-    const f=fm(new THREE.ConeGeometry(.13,.46,4),i%2?maneD:mane,0,0,.42);f.rotation.x=1.95+(i%3)*.12;pv.add(f)}
-  for(let i=0;i<9;i++){const th=Math.PI*.66+i*(Math.PI*.68/8);const f=fm(new THREE.ConeGeometry(.1,.34,4),i%2?mane:maneD,Math.sin(th)*.79,.52,Math.cos(th)*.79*.85);f.rotation.set(Math.PI+Math.cos(th)*-.25,0,Math.sin(th)*.25);torso.add(f)}
+  /* tan leather mane on his back. warrior braids (style 3). The other styles stay below for reference; set window.SLEDGE_MANE to preview one */
+  const lockG={};const lockGeo=(len,sides=4)=>lockG[len+"_"+sides]||(lockG[len+"_"+sides]=flat(new THREE.ConeGeometry(.085,len,sides).rotateY(Math.PI/4).rotateX(Math.PI).translate(0,-len/2,0)));
+  /* one tapered lock hanging from a point on his back: th = angle round the body (PI = centre of the back) */
+  const lock=(th,y,r,len,tilt,w,mat,tw,d=.42)=>{const pv=new THREE.Group();pv.position.set(Math.sin(th)*r,y,Math.cos(th)*r*.74);pv.rotation.y=th;torso.add(pv);
+    const l=fm(lockGeo(len),mat,0,0,0);l.rotation.set(-tilt,0,tw);l.scale.set(w,1,d);pv.add(l);return pv};
+  const back=(th,y,r)=>new V(Math.sin(th)*r,y,Math.cos(th)*r*.74);
+  const MANES={
+    /* 0: original leather mantle with sawtooth fringe */
+    0(){
+    const mant=fm(new THREE.CylinderGeometry(.68,.76,.95,8,1,true,Math.PI*.58,Math.PI*.84).translate(0,-.47,0),mane,0,.98,0);mant.scale.z=.85;torso.add(mant);
+    for(let i=0;i<11;i++){const th=Math.PI*.6+i*(Math.PI*.8/10);const f=fm(new THREE.ConeGeometry(.06,.22,3),i%2?maneD:mane,Math.sin(th)*.76,-.06,Math.cos(th)*.76*.85);f.rotation.x=Math.PI;torso.add(f)}
+    for(let i=0;i<5;i++){const th=Math.PI*.72+i*(Math.PI*.56/4);torso.add(fm(new THREE.BoxGeometry(.03,.5,.02),belt,Math.sin(th)*.71,.55,Math.cos(th)*.71*.85))}
+    for(let i=0;i<11;i++){const th=Math.PI*.32+i*(Math.PI*1.36/10);const pv=new THREE.Group();pv.position.set(0,1.0,0);pv.rotation.y=th;torso.add(pv);
+      const f=fm(new THREE.ConeGeometry(.13,.46,4),i%2?maneD:mane,0,0,.42);f.rotation.x=1.95+(i%3)*.12;pv.add(f)}
+    for(let i=0;i<9;i++){const th=Math.PI*.66+i*(Math.PI*.68/8);const f=fm(new THREE.ConeGeometry(.1,.34,4),i%2?mane:maneD,Math.sin(th)*.79,.52,Math.cos(th)*.79*.85);f.rotation.set(Math.PI+Math.cos(th)*-.25,0,Math.sin(th)*.25);torso.add(f)}
+    },
+    /* 1: Shaggy locks: staggered rows of long locks tapering to a V */
+    1(){
+    [[1.0,.52,.5,13,.42,.75,1.5],[.93,.6,.36,11,.78,.24,1.7],[.76,.57,.29,9,.74,.2,1.6],[.56,.5,.2,7,.66,.16,1.5],[.36,.42,.12,4,.5,.14,1.3]].forEach(([y,r,sp,n,len,tilt,w],row)=>{
+      for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,th=Math.PI+u*Math.PI*sp,mid=Math.cos(u*Math.PI/2);
+        lock(th,y,r,+(len*(row?.72+.42*mid:1)).toFixed(2),tilt+(row?0:.15*(1-mid)),w,(i+row)%2?maneD:mane,u*.12*(row?1:2.2))}});
+    for(let i=0;i<5;i++){const th=Math.PI*.78+i*(Math.PI*.44/4);torso.add(fm(new THREE.BoxGeometry(.05,.04,.04),brass,Math.sin(th)*.53,1.0,Math.cos(th)*.53*.74))}
+    },
+    /* 2: Lion ruff: a big round collar of short spikes flaring out round neck and shoulders, short at the back */
+    2(){
+      [[1.04,.5,0.9,16,.5,1.25,2.0],[.98,.56,.75,14,.62,.85,2.1],[.86,.56,.55,11,.55,.45,1.9],[.72,.52,.35,7,.42,.3,1.7]].forEach(([y,r,sp,n,len,tilt,w],row)=>{
+        for(let i=0;i<n;i++){const u=i/(n-1)*2-1,th=Math.PI+u*Math.PI*sp;lock(th,y,r,len*(1-.15*Math.abs(u)),tilt,w,(i+row)%2?maneD:mane,u*.25,.55)}});
+      torso.add(fm(new THREE.CylinderGeometry(.36,.5,.22,8,1,true),maneD,0,1.06,-.02));
+    },
+    /* 3: Warrior braids: a short ruff, then three thick braids with brass rings down his back */
+    3(){
+      for(let i=0;i<11;i++){const u=i/10*2-1;lock(Math.PI+u*Math.PI*.42,1.0,.53,.32,.5,1.5,i%2?maneD:mane,u*.2)}
+      [-1,0,1].forEach(b=>{const th=Math.PI+b*.3,p=back(th,.96,.78),len=b?1.0:1.2;
+        const g=new THREE.Group();g.position.copy(p);g.rotation.set(0,th,0);g.rotation.x=0;torso.add(g);
+        const n=b?6:7;for(let k=0;k<n;k++){const seg=fm(new THREE.OctahedronGeometry(.13,0),k%2?maneD:mane,(k%2?.03:-.03),-k*len/n,k*.03);seg.scale.set(1,1.45,.8);seg.rotation.y=k%2?.4:-.4;g.add(seg)}
+        g.add(fm(new THREE.CylinderGeometry(.1,.1,.08,6),brass,0,-len*.35,len*.35*.03*7/len));g.add(fm(new THREE.CylinderGeometry(.09,.09,.08,6),brass,0,-len+.12,.17));
+        const tuft=fm(lockGeo(.3),mane,0,-len+.08,.18);tuft.scale.set(1.8,1,1);g.add(tuft)});
+    },
+    /* 4: Spine crest: the topknot carries on as a ridge of tall swept-back spikes down his spine */
+    4(){
+      for(let k=0;k<7;k++){const y=1.1-k*.13,r=.8-k*.04,len=.62-k*.05,g=new THREE.Group();g.position.copy(back(Math.PI,y,r));torso.add(g);
+        const sp=fm(new THREE.ConeGeometry(.15,len,4).rotateY(Math.PI/4).translate(0,len/2,0),k%2?maneD:mane,0,0,0);sp.rotation.x=-1.0-k*.06;sp.scale.set(1,1,.6);g.add(sp);
+        [-1,1].forEach(s=>{const sd=fm(new THREE.ConeGeometry(.1,len*.6,4).rotateY(Math.PI/4).translate(0,len*.3,0),k%2?mane:maneD,s*.1,0,0);sd.rotation.set(-1.15,0,s*.55);sd.scale.z=.55;g.add(sd)})}
+      for(let i=0;i<7;i++){const u=i/6*2-1;lock(Math.PI+u*Math.PI*.3,1.02,.5,.26,.6,1.3,i%2?mane:maneD,u*.2)}
+    },
+    /* 5: Beast pelt: a striped hide draped over the shoulders, ragged bottom, paws knotted at the shoulders */
+    5(){
+      const hide=new THREE.MeshLambertMaterial({color:0xffffff,side:DS,map:tex(16,(x,s)=>{noise(x,s,'#c9a066',['#d4ad72','#bb915a']);x.fillStyle='#6b4a2a';for(let i=0;i<s;i+=5){x.fillRect(0,i,s,2)}})});
+      const cape=fm(new THREE.CylinderGeometry(.6,.72,.78,9,2,true,Math.PI*.62,Math.PI*.76).translate(0,-.39,0),hide,0,1.04,0);cape.scale.z=.82;torso.add(cape);
+      for(let i=0;i<10;i++){const th=Math.PI*.64+i*(Math.PI*.72/9),len=.26+.18*Math.abs(Math.sin(i*2.3));lock(th,.29,.72,+len.toFixed(2),.05,1.6,i%2?maneD:mane,(i%3-1)*.15,.35)}
+      [-1,1].forEach(s=>{const paw=fm(new THREE.BoxGeometry(.2,.1,.32),maneD,s*.5,1.02,.1);paw.rotation.set(.3,0,s*-.5);torso.add(paw);
+        for(let c=0;c<3;c++)torso.add(fm(new THREE.ConeGeometry(.025,.09,3).rotateX(Math.PI/2),lam(0xefe6d2),s*.5+(c-1)*.06*s,.98,.28))});
+      torso.add(fm(new THREE.SphereGeometry(.2,6,4),hide,0,1.06,-.34));
+    }
+  };
+  (MANES[window.SLEDGE_MANE??3]||MANES[3])(); // 3 = warrior braids, picked by the person
   const strap=fm(new THREE.BoxGeometry(.11,1.05,.05),belt,0,.6,.47);strap.rotation.z=.72;torso.add(strap);
   const clasp=fm(new THREE.TorusGeometry(.07,.025,4,6),brass,0,.62,.5);torso.add(clasp);
   torso.add(fm(new THREE.OctahedronGeometry(.06,0),lam(0xefe6d2),.3,.95,.36));
