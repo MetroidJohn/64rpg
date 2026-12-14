@@ -29,6 +29,7 @@ function step(dt){
   ringObj.material.opacity=.6+Math.sin(t*5)*.25;
   if(danger2.visible)danger2.children[1].scale.copy(dFill.scale);
   if(dRing.visible){B.dz.t+=dt;const k=Math.min(1,B.dz.t/B.dz.wu);dRing.children[0].material.opacity=.15+.35*k+Math.sin(t*25)*.08;dRing.children[1].material.opacity=dRing.children[2].material.opacity=.65+Math.sin(t*25)*.35}
+  if(dArc.visible){B.dz.t+=dt;const k=Math.max(.02,Math.min(1,B.dz.t/B.dz.wu));arcFill.scale.set(ARC_R*k,1,ARC_R*k);for(let i=1;i<dArc.children.length;i++)dArc.children[i].material.opacity=.65+Math.sin(t*25)*.35}
   if(danger.visible){B.dz.t+=dt;dFill.scale.setScalar(Math.max(.02,Math.min(1,B.dz.t/B.dz.wu)));danger.children[0].material.opacity=.65+Math.sin(t*25)*.35}P.cast=Math.max(0,P.cast-dt);
   wiz.position.copy(P.pos);wiz.rotation.y=P.face;
   const sw=moving?Math.sin(P.walk):0;
@@ -108,4 +109,4 @@ function step(dt){
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());step(dt);renderer.render(scene,camera)}
 hud();loop();
-window.__game={SL,BOSS,bossTurn,startBoss,BOSS_AT,TYPES,B,SPELLS,mixKey,gainXP,pickReward,swingStaff,B,startBattle,endPlayerTurn,alive,P,golems,cast,load,known,CAST};
+window.__game={forceBoss:k=>{G_FORCE=k},SL,BOSS,bossTurn,startBoss,BOSS_AT,TYPES,B,SPELLS,mixKey,gainXP,pickReward,swingStaff,B,startBattle,endPlayerTurn,alive,P,golems,cast,load,known,CAST};

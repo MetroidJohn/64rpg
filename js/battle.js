@@ -13,6 +13,12 @@ const dRing=new THREE.Group();dRing.visible=false;scene.add(dRing);
 const RIN=2.2,ROUT=5.4;
 dRing.add(mesh(new THREE.RingGeometry(RIN,ROUT,48).rotateX(-Math.PI/2),basic(0xd01010,{transparent:true,opacity:.4,depthWrite:false})));
 [RIN,ROUT].forEach(r=>dRing.add(mesh(new THREE.RingGeometry(r-.1,r,48).rotateX(-Math.PI/2),basic(0xff1a1a,{transparent:true,opacity:.95,depthWrite:false}),0,.01,0)));
+/* wide wedge in front of Sledge for his arc swing; dArc.rotation.y = the way he faces */
+const ARC_R=4.4,ARC_HALF=1.9;
+const dArc=new THREE.Group();dArc.visible=false;scene.add(dArc);
+const arcFill=mesh(new THREE.RingGeometry(.01,1,40,1,-Math.PI/2-ARC_HALF,2*ARC_HALF).rotateX(-Math.PI/2),basic(0xd01010,{transparent:true,opacity:.42,depthWrite:false}));dArc.add(arcFill);
+dArc.add(mesh(new THREE.RingGeometry(ARC_R-.12,ARC_R,40,1,-Math.PI/2-ARC_HALF,2*ARC_HALF).rotateX(-Math.PI/2),basic(0xff1a1a,{transparent:true,opacity:.95,depthWrite:false}),0,.01,0));
+[-1,1].forEach(sd=>dArc.add(mesh(new THREE.RingGeometry(.01,ARC_R,1,1,-Math.PI/2+sd*ARC_HALF-.014,.028).rotateX(-Math.PI/2),basic(0xff1a1a,{transparent:true,opacity:.95,depthWrite:false}),0,.01,0)));
 const banner=h=>{const b=$('#turn');b.innerHTML=h;b.style.display=h?'block':'none'};
 function wipe(fn){const w=$('#wipe');w.classList.add('on');setTimeout(()=>{fn();w.classList.remove('on')},450)}
 function startBattle(){
@@ -66,7 +72,7 @@ function enemyPhase(){
   B.state='enemy';B.queue=alive().slice();nextEnemy();
 }
 function startDodge(c,R,wu,txt){B.dz={c,R,t:0,wu};B.dodge=true;B.ring.copy(P.pos);ringObj.position.set(P.pos.x,.07,P.pos.z);ringObj.visible=true;danger.position.set(c.x,.08,c.z);danger.scale.setScalar(R);danger.visible=true;banner(txt)}
-function endDodge(){B.dodge=false;danger.visible=false;danger2.visible=false;dRing.visible=false;ringObj.visible=false}
+function endDodge(){B.dodge=false;danger.visible=false;danger2.visible=false;dRing.visible=false;dArc.visible=false;ringObj.visible=false}
 function hitPlayer(c,R,dmg){
   if(B.state!=='enemy')return;
   if(P.pos.distanceTo(c)<R+.35){const d=Math.round(rnd(dmg[0],dmg[1]));P.hp=Math.max(0,P.hp-d);P.hurt=.25;floatText(d,P.pos,'#ff5a5a');sfx('hit');burst(P.pos.clone().setY(1),0xff5a5a,8,3)}

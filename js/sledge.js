@@ -128,6 +128,17 @@ function animSledge(g,dt){
     pose.l1=[-.6*k,0,.14];pose.k1=.5*k;pose.l0=[.3*k,0,-.14];pose.pump=.5}
   else if(m==='dust'){const k=1-ez((mt-.5)/.3),c=Math.abs(Math.sin(mt*14));pose.a0=[lp(-.32,-1.0,k),0,lp(-.2,.35*c-.1,k)];pose.a1=[lp(-.08,-1.0,k),0,lp(.22,-.35*c+.1,k)];
     pose.e0=[lp(-.35,-.6,k),0,0];pose.e1=[lp(-.3,-.6,k),0,0];pose.h=lp(.55,.0,k)}
+  /* arc swing (sweepUp/sweep/sweepEnd) and the charge combo's back swing (backUp/back/backEnd) share one two-handed swing, mirrored by sd */
+  const swingPose=(tw,k)=>{pose.a0=[lp(-.32,-1.45,k),0,lp(-.2,.2,k)];pose.a1=[lp(-.08,-1.4,k),0,lp(.22,-.25,k)];pose.e0=[lp(-.35,-.1,k),0,0];pose.e1=[lp(-.3,-.15,k),0,0];
+    pose.h=lp(.55,.05,k);g.torso.rotation.y=tw;g.rig.rotation.y=tw*.35;pose.dip=.18*k;pose.k0=pose.k1=.35*k;pose.l0=[-.25*k,0,-.2];pose.l1=[.2*k,0,.2]};
+  const sw=m&&/^(sweep|back)/.test(m)?(m.startsWith('back')?-1:1):0;
+  if(m==='sweepUp'||m==='backUp'){const k=ez(mt/.5);swingPose(sw*1.45*k,k);pose.a0[0]=lp(-.32,-2.1,k);pose.a1[0]=lp(-.08,-2.05,k);pose.h=lp(.55,-.6,k);pose.lean=-.12*k;pose.pump=.6*k;if(mt>.6)g.rig.position.x=Math.sin(t*55)*.025}
+  else if(m==='sweep'||m==='back'){const k=ez(mt/.28),q=ez(mt/.12);swingPose(sw*lp(1.45,-1.75,k),1);pose.a0[0]=lp(-2.1,-1.45,q);pose.a1[0]=lp(-2.05,-1.4,q);pose.h=lp(-.6,.05,q);pose.lean=.18;pose.pump=1}
+  else if(m==='sweepEnd'||m==='backEnd'){const k=ez((mt-.45)/.45);swingPose(sw*lp(-1.75,0,k),1-k);pose.lean=.18*(1-k);g.head.rotation.z=0}
+  else if(m==='chargeUp'||m==='charge'){const run=m==='charge',w=t*(run?17:0),scr=run?0:Math.max(0,Math.sin(mt*11));
+    pose.lean=.55;pose.dip=.3;pose.look=.35;pose.a0=[-.9,0,.75];pose.a1=[-.85,0,-.75];pose.e0=[-1.05,0,0];pose.e1=[-1.05,0,0];pose.h=1.35;pose.pump=.8;
+    if(run){pose.l0=[Math.sin(w)*.9-.2,0,-.1];pose.l1=[-Math.sin(w)*.9-.2,0,.1];pose.k0=Math.max(0,Math.sin(w+1.4))*1.2;pose.k1=Math.max(0,-Math.sin(w+1.4))*1.2;pose.dip=.3+Math.abs(Math.cos(w))*.08}
+    else{pose.k0=.7;pose.l0=[-.45,0,-.16];pose.l1=[.25-scr*.55,0,.16];pose.k1=.4+scr*.6;g.rig.position.x=Math.sin(t*40)*.015}}
   setArm(0,pose.a0);setArm(1,pose.a1);setEl(0,pose.e0);setEl(1,pose.e1);g.ham.rotation.set(pose.h,0,0);
   L[0].rotation.set(pose.l0[0],pose.l0[1],pose.l0[2]);L[1].rotation.set(pose.l1[0],pose.l1[1],pose.l1[2]);L[0].userData.kn.rotation.x=pose.k0;L[1].userData.kn.rotation.x=pose.k1;
   g.torso.rotation.x=pose.lean;g.hips.position.y=1.14-pose.dip;g.head.rotation.x=pose.look-pose.lean*.4;

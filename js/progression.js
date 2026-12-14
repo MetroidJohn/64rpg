@@ -56,7 +56,7 @@ function defeat(){
 function endBattle(){
   clearGolems();ringObj.visible=false;$('#endb').style.display='none';banner('');
   for(const a of areas)if(a.obj)scene.remove(a.obj);areas.length=0;
-  B.state='field';B.dodge=false;danger.visible=false;danger2.visible=false;dRing.visible=false;B.walked=0;B.next=rnd(22,40);B.boss=false;bossVis();
+  B.state='field';B.dodge=false;danger.visible=false;danger2.visible=false;dRing.visible=false;dArc.visible=false;B.walked=0;B.next=rnd(22,40);B.boss=false;bossVis();
 }
 $('#endb').addEventListener('click',()=>{if(B.state==='player')endPlayerTurn(true);canvas.focus()});
 
