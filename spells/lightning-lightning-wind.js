@@ -4,8 +4,8 @@
 // panels on crossed spars, with a bow-tie tail). The wizard lets it go and the
 // gale carries it out in a swooping arc, paying out a crackling gold string
 // behind it. Over each creature it dips and a bolt runs down from the kite,
-// a whirl of wind slices around the creature and a spiral scorch is burnt into
-// the ground. The string stays pinned to every creature it struck, so the
+// a whirl of wind slices around the creature and a kite-shaped scorch is burnt
+// into the ground. The string stays pinned to every creature it struck, so the
 // "chain" zigzags across the battlefield and flutters like a rope in the wind,
 // and the kite swoops on to the next creature. When the last strike lands, a
 // white surge runs down the whole string from staff to kite, a gale of speed
@@ -65,18 +65,19 @@
     },at.clone());
   }
 
-  // Spiral scorch burnt into the ground where a strike lands: char spiral + a gold glow that fades first.
+  // Kite-shaped scorch burnt into the ground where a strike lands: a charred diamond
+  // with crossed spars, and a gold glow that fades first. Turns slowly as it cools.
+  const dGeo=new THREE.RingGeometry(.5,.82,4,1).rotateX(-Math.PI/2).scale(.8,1,1.15);
+  const xGeo=new THREE.PlaneGeometry(.1,1.7).rotateX(-Math.PI/2),yGeo=new THREE.PlaneGeometry(1.2,.1).rotateX(-Math.PI/2);
+  [dGeo,xGeo,yGeo].forEach(g=>keep.add(g));
   function scorch(p){
-    const pts=[];for(let i=0;i<=34;i++){const a=i/34*TAU*2.1,r=.12+i/34*.85;pts.push(new V(Math.cos(a)*r,0,Math.sin(a)*r))}
-    const flatRib=(w)=>{const pos=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],d=b.clone().sub(a).normalize(),s=new V(-d.z,0,d.x).multiplyScalar(w*(.4+i/34));
-      pos.push(a.x-s.x,0,a.z-s.z, a.x+s.x,0,a.z+s.z, b.x+s.x,0,b.z+s.z, a.x-s.x,0,a.z-s.z, b.x+s.x,0,b.z+s.z, b.x-s.x,0,b.z-s.z)}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return g};
-    const ch=new THREE.Mesh(flatRib(.16),basic(CHAR,{transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}));ch.position.y=.035;
-    const gl=new THREE.Mesh(flatRib(.09),add(GOLD,1));gl.position.y=.05;
-    const life=2.6;
-    anim(life,[ch,gl],(t,dt,grp)=>{grp.rotation.y=-t*.9;const s=Math.min(1,t/.12);grp.scale.set(s,1,s);
+    const cm=()=>basic(CHAR,{transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide});
+    const ch=[new THREE.Mesh(dGeo,cm()),new THREE.Mesh(xGeo,cm()),new THREE.Mesh(yGeo,cm())];ch.forEach(m=>m.position.y=.035);
+    const gl=new THREE.Mesh(dGeo,add(GOLD,1));gl.position.y=.05;gl.scale.set(.92,1,.92);
+    const life=2.6,yaw=rnd(0,TAU);
+    anim(life,[...ch,gl],(t,dt,grp)=>{grp.rotation.y=yaw-t*.5;const s=Math.min(1,t/.12);grp.scale.set(s,1,s);
       gl.material.opacity=Math.max(0,1-t/.7)*(t<.25&&Math.random()<.4?.4:1);gl.material.color.setHex(t<.3?WHITE:GOLD);
-      ch.material.opacity=.7*Math.min(1,(life-t)/.8)},p.clone().setY(0));
+      ch.forEach(m=>m.material.opacity=.7*Math.min(1,(life-t)/.8))},p.clone().setY(0));
   }
 
   // Strike on a creature: bolt from the kite down into it and a whirl of wind cuts around it.
