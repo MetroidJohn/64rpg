@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spellcrafting prototype</title>
+<meta name="claude:search" content="A playable browser prototype of a spell-mixing RPG with a chunky low-poly wizard in a retro 64-bit console style. Wander a moonlit field until fluffy moths and big-fanged cats ambush you, then fight turn-based battles: move inside a ring, load two of four elements (fire, ice, lightning, wind) and cast them as one combined spell. New combinations are recorded in a grimoire as you discover them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+<div id="ui">
+  <div id="top">
+    <h1>Spellcrafting<small>prototype 0.8</small></h1>
+    <div id="stats"><span id="wins">Battles won: 0</span><br><button id="gbtn" type="button">Grimoire 0/69</button><br><button id="dbgxp" type="button" title="Temporary test button">Test: +40 EXP</button><br><button id="dbgrst" type="button" title="Temporary test button">Reset progress</button></div>
+  </div>
+  <div id="grim"><h2>Grimoire</h2><ul id="glist"></ul></div>
+  <div id="turn"></div><div id="lvup"></div><div id="reward"><h2 id="rtitle">Level up!</h2><p id="rstep"></p><div id="ropts"></div></div><div id="toast"></div>
+  <div id="fx"></div>
+  <div id="hint">WASD or arrows: move<br>Drag or Q/E: camera<br>1-4: load element<br>Space or click: cast<br>R or empty cast: staff swing<br>X: clear the mix<br>F: end turn · B: find a fight</div>
+  <div id="bottom">
+    <div id="mix"><div class="slot" id="s0"></div>+<div class="slot" id="s1"></div>+<div class="slot" id="s2"></div>+<div class="slot" id="s3"></div><span id="sname">Pick an element</span></div>
+    <div id="meters"><span class="lv">Lv <b id="lv">1</b></span><span>EXP</span><div id="xp" class="m"><i id="xpb"></i></div><span id="xpt">0/50</span><span>HP <b id="hpt">100</b></span><div id="hp" class="m"><i id="hpb"></i></div><span>MP <b id="mpt">100</b></span><div id="mana" class="m"><i id="manab"></i></div></div>
+    <div id="els"></div>
+  </div>
+</div>
+<div id="wipe"></div>
+<div id="start"><div>
+  <h2>Spellcrafting</h2>
+  <p>Wander the field. Dustwing Moths and Fangcats ambush you at random.</p>
+  <p>You start with only your staff: get close and swing it (Space with nothing loaded). Level up to learn elements. Battles are turn-based: move inside the gold ring, then attack once. When a creature gets ready to attack, step out of the red circle to dodge. Load one element for a basic spell, or two to mix them into something new.</p>
+  <button id="go" type="button">Start casting</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Game scripts: classic scripts sharing one global scope. Order matters. -->
+<script src="js/util.js"></script>
+<script src="js/spellbook.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/world.js"></script>
+<script src="js/wizard.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/sledge.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/spell-engine.js"></script>
+<!-- One file per spell (all 69). A file that defines nothing falls back to the shared engine. -->
+<script src="spells/fire.js"></script>
+<script src="spells/ice.js"></script>
+<script src="spells/lightning.js"></script>
+<script src="spells/wind.js"></script>
+<script src="spells/fire-fire.js"></script>
+<script src="spells/ice-ice.js"></script>
+<script src="spells/lightning-lightning.js"></script>
+<script src="spells/wind-wind.js"></script>
+<script src="spells/fire-ice.js"></script>
+<script src="spells/fire-lightning.js"></script>
+<script src="spells/fire-wind.js"></script>
+<script src="spells/ice-lightning.js"></script>
+<script src="spells/ice-wind.js"></script>
+<script src="spells/lightning-wind.js"></script>
+<script src="spells/fire-fire-fire.js"></script>
+<script src="spells/fire-fire-ice.js"></script>
+<script src="spells/fire-fire-lightning.js"></script>
+<script src="spells/fire-fire-wind.js"></script>
+<script src="spells/fire-ice-ice.js"></script>
+<script src="spells/fire-ice-lightning.js"></script>
+<script src="spells/fire-ice-wind.js"></script>
+<script src="spells/fire-lightning-lightning.js"></script>
+<script src="spells/fire-lightning-wind.js"></script>
+<script src="spells/fire-wind-wind.js"></script>
+<script src="spells/ice-ice-ice.js"></script>
+<script src="spells/ice-ice-lightning.js"></script>
+<script src="spells/ice-ice-wind.js"></script>
+<script src="spells/ice-lightning-lightning.js"></script>
+<script src="spells/ice-lightning-wind.js"></script>
+<script src="spells/ice-wind-wind.js"></script>
+<script src="spells/lightning-lightning-lightning.js"></script>
+<script src="spells/lightning-lightning-wind.js"></script>
+<script src="spells/lightning-wind-wind.js"></script>
+<script src="spells/wind-wind-wind.js"></script>
+<script src="spells/fire-fire-fire-fire.js"></script>
+<script src="spells/fire-fire-fire-ice.js"></script>
+<script src="spells/fire-fire-fire-lightning.js"></script>
+<script src="spells/fire-fire-fire-wind.js"></script>
+<script src="spells/fire-fire-ice-ice.js"></script>
+<script src="spells/fire-fire-ice-lightning.js"></script>
+<script src="spells/fire-fire-ice-wind.js"></script>
+<script src="spells/fire-fire-lightning-lightning.js"></script>
+<script src="spells/fire-fire-lightning-wind.js"></script>
+<script src="spells/fire-fire-wind-wind.js"></script>
+<script src="spells/fire-ice-ice-ice.js"></script>
+<script src="spells/fire-ice-ice-lightning.js"></script>
+<script src="spells/fire-ice-ice-wind.js"></script>
+<script src="spells/fire-ice-lightning-lightning.js"></script>
+<script src="spells/fire-ice-lightning-wind.js"></script>
+<script src="spells/fire-ice-wind-wind.js"></script>
+<script src="spells/fire-lightning-lightning-lightning.js"></script>
+<script src="spells/fire-lightning-lightning-wind.js"></script>
+<script src="spells/fire-lightning-wind-wind.js"></script>
+<script src="spells/fire-wind-wind-wind.js"></script>
+<script src="spells/ice-ice-ice-ice.js"></script>
+<script src="spells/ice-ice-ice-lightning.js"></script>
+<script src="spells/ice-ice-ice-wind.js"></script>
+<script src="spells/ice-ice-lightning-lightning.js"></script>
+<script src="spells/ice-ice-lightning-wind.js"></script>
+<script src="spells/ice-ice-wind-wind.js"></script>
+<script src="spells/ice-lightning-lightning-lightning.js"></script>
+<script src="spells/ice-lightning-lightning-wind.js"></script>
+<script src="spells/ice-lightning-wind-wind.js"></script>
+<script src="spells/ice-wind-wind-wind.js"></script>
+<script src="spells/lightning-lightning-lightning-lightning.js"></script>
+<script src="spells/lightning-lightning-lightning-wind.js"></script>
+<script src="spells/lightning-lightning-wind-wind.js"></script>
+<script src="spells/lightning-wind-wind-wind.js"></script>
+<script src="spells/wind-wind-wind-wind.js"></script>
+<script src="js/casting.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/sledge-attacks.js"></script>
+<script src="js/progression.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
