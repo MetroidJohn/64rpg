@@ -7,6 +7,7 @@ function project(pos){tmp.copy(pos).project(camera);return{x:(tmp.x+1)/2*innerWi
 
 function step(dt){
   const t=clock.elapsedTime;
+  terrainStep(dt,B.state!=='field');landmarkStep(t,dt);
   /* player */
   if(keys.KeyQ)cam.yaw+=dt*2.2;if(keys.KeyE)cam.yaw-=dt*2.2;
   let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x;
@@ -33,7 +34,7 @@ function step(dt){
   if(danger.visible){B.dz.t+=dt;dFill.scale.setScalar(Math.max(.02,Math.min(1,B.dz.t/B.dz.wu)));danger.children[0].material.opacity=.65+Math.sin(t*25)*.35}P.cast=Math.max(0,P.cast-dt);
   wiz.position.copy(P.pos);wiz.rotation.y=P.face;
   const sw=moving?Math.sin(P.walk):0;
-  wiz.position.y=moving?Math.abs(Math.cos(P.walk))*.08:Math.sin(t*2)*.015;
+  wiz.position.y=gY(P.pos.x,P.pos.z)+(moving?Math.abs(Math.cos(P.walk))*.08:Math.sin(t*2)*.015);
   head.rotation.z=sw*.04;cape.rotation.x=moving?.16+Math.abs(sw)*.06:.03;hatTip.rotation.z=.75+sw*.08;
   armL.rotation.x=sw*.6;
   const c=P.cast>0?Math.sin(Math.min(1,(.45-P.cast)/.12)*Math.PI/2):0;
@@ -52,14 +53,14 @@ function step(dt){
   rune.rotation.y+=dt*.1;
 
   /* camera */
-  const tgt=P.pos.clone().setY(1.2);
+  const tgt=P.pos.clone().setY(1.2+gY(P.pos.x,P.pos.z));
   B.zoom+=((B.state==='field'?0:1)-B.zoom)*Math.min(1,dt*3);const cd=cam.dist+B.zoom*3,cp=cam.pitch+B.zoom*.2;
   camera.position.set(tgt.x+Math.sin(cam.yaw)*Math.cos(cp)*cd,tgt.y+Math.sin(cp)*cd,tgt.z+Math.cos(cam.yaw)*Math.cos(cp)*cd);
   camera.lookAt(tgt);
   if(B.shake>0){B.shake-=dt;camera.position.x+=rnd(-.15,.15);camera.position.y+=rnd(-.1,.1)}
 
   /* creatures */
-  if(SL.o.visible){SL.t+=dt;const d=P.pos.clone().sub(BOSS_AT);if(d.length()<16&&!SL.lock)SL.face=angLerp(SL.face,Math.atan2(d.x,d.z),Math.min(1,dt*2));SL.o.rotation.y=SL.face;animSledge(SL,dt);
+  if(SL.o.visible){SL.t+=dt;const d=P.pos.clone().sub(BOSS_AT);if(d.length()<16&&!SL.lock)SL.face=angLerp(SL.face,Math.atan2(d.x,d.z),Math.min(1,dt*2));SL.o.rotation.y=SL.face;SL.o.position.y=gY(BOSS_AT.x,BOSS_AT.z);animSledge(SL,dt);
     aggro.children[1].material.opacity=.45+Math.sin(clock.elapsedTime*3)*.2;aggro.children[0].material.opacity=.12+Math.sin(clock.elapsedTime*3)*.05}
   for(const g of golems){
     if(g.dead){g.bar.style.display='none';continue}
@@ -72,12 +73,12 @@ function step(dt){
     if(g.T.ranged||!g.walking){const d=(B.dz&&g.mode?B.dz.c:P.pos).clone().sub(g.pos);g.face=angLerp(g.face,Math.atan2(d.x,d.z),Math.min(1,dt*5))}
     g.kb.set(0,0,0);
     collide(g.pos,g.r);
-    g.o.position.copy(g.pos);g.o.rotation.y=g.face;
+    g.o.position.copy(g.pos);g.o.position.y+=gY(g.pos.x,g.pos.z);g.o.rotation.y=g.face;
     g.T.anim(g,dt);
     if(g.stun>0)g.rig.rotation.z=Math.sin(g.t*30)*.06;
     const em=g.flash>0?0x777777:g.stun>0&&g.slow>0?0x1a3a66:g.slow>0?0x10284a:g.burn>0?0x4a1a00:0;
     g.mats.forEach((m,i)=>{if(!(g.glowing&&i===(g.T.ranged?0:2)))m.emissive.setHex(em)});
-    const s=project(g.pos.clone().setY(g.barY));
+    const s=project(g.pos.clone().setY(g.barY+gY(g.pos.x,g.pos.z)));
     if(s.ok){g.bar.style.display='block';g.bar.style.left=s.x+'px';g.bar.style.top=s.y+'px';g.bar.firstChild.style.width=Math.max(0,g.hp/g.max*100)+'%'}else g.bar.style.display='none';
   }
 

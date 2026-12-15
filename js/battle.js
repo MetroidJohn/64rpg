@@ -25,7 +25,7 @@ function startBattle(){
   if(B.state!=='field')return;
   B.state='intro';sfx('encounter');
   wipe(()=>{
-    clearGolems();
+    clearGolems();flattenAt(P.pos.x,P.pos.z);
     const n=1+(Math.random()*3|0);B.count=n;const fwd=new V(Math.sin(P.face),0,Math.cos(P.face));
     for(let i=0;i<n;i++){const d=fwd.clone().applyAxisAngle(new V(0,1,0),(i-(n-1)/2)*.6);const pos=P.pos.clone().addScaledVector(d,rnd(6.5,8.5));collide(pos,1);
       const ty=Math.random()<.5?'moth':'cat';const g=spawnGolem(ty,pos);g.face=Math.atan2(-d.x,-d.z);burst(pos.clone().setY(.6),0xc9b6ff,14,3)}
@@ -37,16 +37,16 @@ function startBattle(){
 const AGGRO=5.5;
 const SL={...buildSledge(),t:0,mt:0,mode:null,walking:false,overworld:true,seed:0,face:0};
 SL.o.position.copy(BOSS_AT);scene.add(SL.o);
-const aggro=new THREE.Group();aggro.position.set(BOSS_AT.x,.06,BOSS_AT.z);scene.add(aggro);
+const aggro=new THREE.Group();place(aggro,BOSS_AT.x,BOSS_AT.z,.06);
 aggro.add(mesh(new THREE.CircleGeometry(AGGRO,40).rotateX(-Math.PI/2),basic(0x4da6ff,{transparent:true,opacity:.16,depthWrite:false})));
 aggro.add(mesh(new THREE.RingGeometry(AGGRO-.12,AGGRO,48).rotateX(-Math.PI/2),basic(0x6fc0ff,{transparent:true,opacity:.6,depthWrite:false}),0,.01,0));
-const trophy=makeHammer();trophy.position.set(BOSS_AT.x,1.45,BOSS_AT.z);trophy.rotation.set(Math.PI-.15,.6,.1);trophy.visible=false;scene.add(trophy);
+const trophy=makeHammer();trophy.rotation.set(Math.PI-.15,.6,.1);trophy.visible=false;place(trophy,BOSS_AT.x,BOSS_AT.z,1.45);
 function bossVis(){const up=!P.bossDown&&B.state==='field';SL.o.visible=up;aggro.visible=up;trophy.visible=!!P.bossDown}
 function startBoss(){
   if(B.state!=='field'||P.bossDown)return;
   B.state='intro';sfx('encounter');later(.25,()=>sfx('slam'));
   wipe(()=>{
-    clearGolems();B.boss=true;B.count=1;
+    clearGolems();flattenAt(BOSS_AT.x,BOSS_AT.z);B.boss=true;B.count=1;
     const d=P.pos.clone().sub(BOSS_AT).setY(0);if(d.lengthSq()<.01)d.set(0,0,1);d.setLength(Math.max(d.length(),6.5));P.pos.copy(BOSS_AT).add(d);
     const g=spawnGolem('sledge',BOSS_AT);g.face=Math.atan2(d.x,d.z);SL.o.visible=false;aggro.visible=false;
     P.face=Math.atan2(-d.x,-d.z);cam.yaw=P.face+Math.PI;B.turn=0;
