@@ -60,7 +60,12 @@ function animSapling(g,dt){
   const dn=t*.25,hp=(dn*1.6)%1,air=hp<.55?Math.sin(hp/.55*Math.PI):0,land=hp>=.55?Math.sin((hp-.55)/.45*Math.PI):0;
   g.rig.rotation.y=Math.sin(dn*.8)*.5*d+air*Math.sin(dn*1.6*Math.PI)*.25*d;
   if(gq>=1){const sq=1+air*.16*d-land*.2*d;g.rig.scale.set(1+(1-sq)*.5,sq,1+(1-sq)*.5)}
-  g.segs.forEach((sg,i)=>{sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(dn*2.3-i*.75)*.07*d-land*sg.base*.6*d;sg.rotation.x=Math.sin(dn*1.7-i*.6)*.07*d+tilt*.1});
+  /* slinky weave: a big rotating wave rolls up the stalk (each segment circles a little behind the one below),
+     with a slow drifting lean so it roams freely around its roots */
+  const lx=Math.sin(dn*1.1)*.06+Math.sin(dn*2.7)*.03,lz=Math.cos(dn*.9)*.06+Math.sin(dn*2.2)*.03;
+  g.segs.forEach((sg,i)=>{const ph=dn*3.2-i*.85,a=(.1+.05*Math.sin(dn*1.4+i*.3))*d;
+    sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(ph)*a+lz*d-land*sg.base*.6*d;
+    sg.rotation.x=Math.cos(ph)*a+lx*d+tilt*.1;sg.rotation.y=Math.sin(dn*2-i*.6)*.12*d});
   g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(dn*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(dn*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
     const tt=t*h.sp+h.ph;let open=.4+Math.sin(tt*2.3)*.22,cheek=1,lunge=0,ht=tilt;
