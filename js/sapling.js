@@ -68,17 +68,24 @@ function animSapling(g,dt){
     sg.rotation.x=Math.cos(ph)*a+lx*d+tilt*.1;sg.rotation.y=Math.sin(dn*2-i*.6)*.12*d});
   g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(dn*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(dn*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
-    const tt=t*h.sp+h.ph;let open=.4+Math.sin(tt*2.3)*.22,cheek=1,lunge=0,ht=tilt;
+    /* idle: every head lives on its own clock. Random-interval chomps, its own look-around, and lick bursts */
+    const tt=t*h.sp+h.ph;
+    if(h.cn==null){h.cn=t+Math.random()*2.5;h.ln=t+Math.random()*3;h.lk=0;h.ck=9}
+    if(t>h.cn){h.ck=0;h.cn=t+.8+Math.random()*2.8}h.ck+=dt;
+    if(t>h.ln){h.lk=1.2+Math.random();h.ln=t+1.5+Math.random()*3.5}h.lk=Math.max(0,h.lk-dt);
+    const ch=h.ck<.45?(h.ck<.18?h.ck/.18*.9:.9*(1-(h.ck-.18)/.27)-.25*Math.sin((h.ck-.18)/.27*Math.PI)):0;
+    let open=.2+Math.sin(tt*1.7)*.1+ch+(h.lk>0?.35:0),cheek=1,lunge=ch*.15,ht=tilt;
+    const look=m?0:1;h.head.rotation.y=(Math.sin(tt*.9+j)*.55+Math.sin(tt*2.3)*.15)*look;h.head.rotation.z=Math.sin(tt*1.3+j*2)*.25*look;
     if(m==='inhale')open=.4+.75*wild+Math.sin(tt*9)*.08,cheek=1+.12*wild;
     else if(m==='spit'){const k=j===g.hi?Math.max(0,1-g.mt/.15):0;ht=.4*k-.3*(1-k);open=.95+.3*k+Math.sin(tt*11)*.07;lunge=.3*k;cheek=1.1-.1*k}
     h.head.rotation.x=ht*.5-open*.22;h.head.position.z=lunge;
     h.jaw.rotation.x=open;h.up.scale.set(1.05*cheek,.72*cheek,cheek);
     if(h.crown)h.crown.rotation.y=Math.sin(tt*.9)*.3+wild*t*4;
     h.fangs.forEach(f=>{f.rotation.z=Math.sin(tt*(5+wild*7)+f.userData.i*1.7)*(.35+wild*.25);f.rotation.x=Math.sin(tt*4.2+f.userData.i)*.25});
-    const w=2.6+wild*6.5,amp=.55+wild*.5;
-    h.troot.rotation.y=Math.sin(tt*w)*amp;h.troot.rotation.x=-.25-open*.35+Math.cos(tt*w)*amp*.7;h.troot.scale.setScalar(1+wild*.35);
-    h.tongue.forEach((s,i)=>{if(!i)return;const ph=tt*w-i*.75;s.rotation.x=.25+Math.cos(ph)*(.3+wild*.2);s.rotation.y=Math.sin(ph)*(.4+wild*.3);s.rotation.z=Math.sin(tt*3.1-i*.8)*.35});
-    if(Math.random()<dt*(3+wild*12)){const p=new V();h.tip.getWorldPosition(p);puff(p,0xcff4ff,{n:1,spd:.05+wild*.9,g:7,life:.7,size:.05})}
+    const lick=Math.min(1,h.lk*3),w=1.2+lick*5+wild*6.5,amp=.25+lick*.5+wild*.5;h.tp=(h.tp||h.ph)+dt*h.sp*w;
+    h.troot.rotation.y=Math.sin(h.tp)*amp;h.troot.rotation.x=-.25-open*.35+Math.cos(h.tp)*amp*.7;h.troot.scale.setScalar(1+wild*.35);
+    h.tongue.forEach((s,i)=>{if(!i)return;const ph=h.tp-i*.75;s.rotation.x=.25+Math.cos(ph)*(.3+wild*.2);s.rotation.y=Math.sin(ph)*(.4+wild*.3);s.rotation.z=Math.sin(tt*3.1-i*.8)*.35});
+    if(Math.random()<dt*(1+lick*6+wild*12)){const p=new V();h.tip.getWorldPosition(p);puff(p,0xcff4ff,{n:1,spd:.05+wild*.9,g:7,life:.7,size:.05})}
   });
   g.glowing=m==='inhale';
   if(g.glowing){const k=Math.min(1,g.mt/.5);g.mats[2].emissive.setRGB(.45*k,.1*k,.05*k)}
