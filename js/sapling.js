@@ -24,20 +24,24 @@ function buildSapling(){
       for(let i=0;i<3;i++){const lf=mesh(flat(new THREE.ConeGeometry(.13,.55,4)),leafM,0,.25,0);lf.scale.z=.3;const p=new THREE.Group();p.rotation.set(-.5,i/3*TAU,0);p.add(lf);crown.add(p)}}
     return {head,up,jaw,fangs,tongue,troot,tip,crown,ph:Math.random()*6};
   }
-  /* long stalk: four bendy segments */
-  const segs=[];let par=rig;
-  [[.2,.16,.6],[.16,.13,.6],[.13,.11,.55],[.11,.09,.5]].forEach(([b,t,h],i)=>{const sg=new THREE.Group();sg.position.y=i?segs[i-1].h:0;par.add(sg);
+  /* long curvy stalk: seven bendy segments with a built-in S-curve */
+  const segs=[],curve=[.14,.1,-.1,-.16,-.06,.08,.12];let par=rig;
+  [.18,.165,.15,.135,.12,.105,.09,.075].slice(0,7).forEach((b,i)=>{const t=b-.015,h=.5,sg=new THREE.Group();sg.position.y=i?segs[i-1].h:0;sg.base=curve[i];par.add(sg);
     sg.add(mesh(flat(new THREE.CylinderGeometry(t,b,h,5)),stemM,0,h/2,0));sg.h=h;segs.push(sg);par=sg;
-    [-1,1].forEach(s=>{if((i+(s>0))%2)return;const lf=mesh(flat(new THREE.ConeGeometry(.13,.45,4)),leafM,s*.2,h*.5,0);lf.scale.z=.3;lf.rotation.z=-s*1.1;sg.add(lf)})});
-  /* heads: big one on top, three smaller ones on side branches */
-  const heads=[];
-  const top=makeHead(segs[3],1,true);top.head.position.y=.62;heads.push(top);
-  [[0,-1,.5,.62],[1,1,.4,.6],[2,-1,.35,.55]].forEach(([si,s,y,sc])=>{
-    const br=new THREE.Group();br.position.set(0,y,0);br.rotation.z=-s*.9;segs[si].add(br);
-    br.add(mesh(flat(new THREE.CylinderGeometry(.06,.09,.55,5)),stemM,0,.27,0));
-    const hd=makeHead(br,sc,false);hd.head.position.y=.6;hd.head.rotation.z=s*.9;heads.push(hd)});
+    const s=i%2?1:-1,lf=mesh(flat(new THREE.ConeGeometry(.11,.38,4)),leafM,-s*.17,h*.35,0);lf.scale.z=.3;lf.rotation.z=s*1.1;sg.add(lf)});
+  /* eight small heads, one per seed: seven on little side branches spiralling up the stalk, one on top */
+  const heads=[],branches=[];
+  [[0,.3],[1,.25],[2,.3],[3,.25],[4,.3],[5,.25],[6,.3]].forEach(([si,y],k)=>{
+    const s=k%2?1:-1,yaw=(k%4<2?.45:-.45),len=.38+(k%3)*.07;
+    const spin=new THREE.Group();spin.position.y=y;spin.rotation.y=yaw;segs[si].add(spin);
+    const br=new THREE.Group();br.base=-s*.95;br.rotation.z=br.base;spin.add(br);branches.push(br);
+    br.add(mesh(flat(new THREE.CylinderGeometry(.04,.06,len,5)),stemM,0,len/2,0));
+    const un=new THREE.Group();un.position.y=len;un.rotation.z=s*.95;br.add(un);
+    const face=new THREE.Group();face.rotation.y=-yaw;un.add(face);
+    const hd=makeHead(face,.36+(k%2)*.04,false);hd.head.position.y=.08;heads.push(hd)});
+  const top=makeHead(segs[6],.55,true);top.head.position.y=.62;heads.push(top);
   o.add(blob(1.3));
-  return {o,rig,segs,heads,head:top.head,mats:[leafM,stemM,lipM],hy:1.8,barY:3.35,r:.6};
+  return {o,rig,segs,heads,branches,head:top.head,mats:[leafM,stemM,lipM],hy:2,barY:4.35,r:.6};
 }
 function animSapling(g,dt){
   const t=g.t,m=g.mode;
@@ -47,11 +51,15 @@ function animSapling(g,dt){
   if(gq<1&&Math.random()<dt*25)puff(g.pos.clone().setY(.1),0x7a5530,{n:1,spd:1.2,up:1.5,life:.4,size:.08});
   const e=gq<1?1+2.2*Math.pow(gq-1,3)+1.2*Math.pow(gq-1,2):1;
   g.rig.scale.set(Math.max(.05,Math.min(1,gq*1.6))*1,Math.max(.02,e),Math.max(.05,Math.min(1,gq*1.6)));
-  /* idle sway and big chomps; attacking: every mouth gapes, the spitting head lunges, tongues whirl in loops */
-  const sway=Math.sin(t*1.6)*.07*(m?.4:1);
+  /* idle: the whole stalk weaves and dances in place (a wave rolls up it, hips twist, little bobs);
+     attacking: the dance calms, every mouth gapes, the spitting head lunges, tongues whirl in loops */
+  const d=m?.35:1;
   let tilt=0,wild=0;
   if(m==='inhale'){const k=Math.min(1,g.mt/.4);tilt=-.35*k;wild=k}else if(m==='spit')wild=1;
-  g.segs.forEach((sg,i)=>{sg.rotation.x=sway*(.5+i*.2)+tilt*.15;sg.rotation.z=Math.sin(t*1.1+i)*.04});
+  g.rig.rotation.y=Math.sin(t*1.15)*.45*d;
+  g.rig.position.y=Math.abs(Math.sin(t*2.3))*.06*d;
+  g.segs.forEach((sg,i)=>{sg.rotation.z=sg.base*(1+.35*Math.sin(t*1.3))+Math.sin(t*2.3-i*.75)*.085*d;sg.rotation.x=Math.sin(t*1.7-i*.6)*.07*d+tilt*.1});
+  g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(t*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(t*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
     const tt=t+h.ph;let open=.4+Math.sin(tt*2.3)*.22,cheek=1,lunge=0,ht=tilt;
     if(m==='inhale')open=.4+.75*wild+Math.sin(tt*9)*.08,cheek=1+.12*wild;
