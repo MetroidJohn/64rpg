@@ -24,14 +24,14 @@ function buildSapling(){
       for(let i=0;i<3;i++){const lf=mesh(flat(new THREE.ConeGeometry(.13,.55,4)),leafM,0,.25,0);lf.scale.z=.3;const p=new THREE.Group();p.rotation.set(-.5,i/3*TAU,0);p.add(lf);crown.add(p)}}
     return {head,up,jaw,fangs,tongue,troot,tip,crown,ph:Math.random()*6,sp:.6+Math.random()*.9};
   }
-  /* long curvy stalk: nine bendy segments with a built-in S-curve */
-  const segs=[],curve=[.12,.1,-.06,-.14,-.1,.04,.12,.1,-.06];let par=rig;
-  [.19,.175,.16,.15,.14,.13,.12,.11,.1].forEach((b,i)=>{const t=b-.01,h=.48,sg=new THREE.Group();sg.position.y=i?segs[i-1].h:0;sg.base=curve[i];par.add(sg);
-    sg.add(mesh(flat(new THREE.CylinderGeometry(t,b,h,5)),stemM,0,h/2,0));sg.h=h;segs.push(sg);par=sg;
-    const s=i%2?1:-1,lf=mesh(flat(new THREE.ConeGeometry(.11,.38,4)),leafM,-s*.17,h*.35,0);lf.scale.z=.3;lf.rotation.z=s*1.1;sg.add(lf)});
+  /* long, very bendy stalk: eighteen short jointed segments (knuckles hide the seams) with a built-in S-curve */
+  const NS=18,segs=[];let par=rig;
+  for(let i=0;i<NS;i++){const f=i/NS,b=.19-.1*f,t=.19-.1*(i+1)/NS,h=.27,sg=new THREE.Group();sg.position.y=i?h:0;sg.base=Math.sin(f*TAU*1.1+.4)*.055;par.add(sg);
+    sg.add(mesh(flat(new THREE.CylinderGeometry(t,b,h,6)),stemM,0,h/2,0));sg.add(mesh(flat(new THREE.IcosahedronGeometry(t*1.08,0)),stemM,0,h,0));sg.h=h;segs.push(sg);par=sg;
+    if(i%2){const s=i%4===1?1:-1,lf=mesh(flat(new THREE.ConeGeometry(.1,.34,4)),leafM,-s*.15,h*.4,0);lf.scale.z=.3;lf.rotation.z=s*1.1;sg.add(lf)}}
   /* eight small heads, one per seed: seven on little side branches spiralling up the stalk, one on top */
   const heads=[],branches=[];
-  [[1,.3],[2,.25],[3,.3],[4,.25],[5,.3],[6,.25],[7,.3]].forEach(([si,y],k)=>{
+  [3,5,7,9,11,13,15].forEach((si,k)=>{const y=.14;
     const s=k%2?1:-1,yaw=(k%4<2?.45:-.45),len=.45+(k%3)*.08;
     const spin=new THREE.Group();spin.position.y=y;spin.rotation.y=yaw;segs[si].add(spin);
     const br=new THREE.Group();br.base=-s*.95;br.rotation.z=br.base;spin.add(br);branches.push(br);
@@ -39,7 +39,7 @@ function buildSapling(){
     const un=new THREE.Group();un.position.y=len;un.rotation.z=s*.95;br.add(un);
     const face=new THREE.Group();face.rotation.y=-yaw;un.add(face);
     const hd=makeHead(face,.36+(k%2)*.04,false);hd.head.position.y=.08;heads.push(hd)});
-  const top=makeHead(segs[8],.5,true);top.head.position.y=.6;heads.push(top);
+  const top=makeHead(segs[NS-1],.5,true);top.head.position.y=.4;heads.push(top);
   o.add(blob(1.3));
   return {o,rig,segs,heads,branches,head:top.head,mats:[leafM,stemM,lipM],hy:2.3,barY:5.8,r:.6};
 }
@@ -63,9 +63,9 @@ function animSapling(g,dt){
   /* slinky weave: a big rotating wave rolls up the stalk (each segment circles a little behind the one below),
      with a slow drifting lean so it roams freely around its roots */
   const lx=Math.sin(dn*1.1)*.06+Math.sin(dn*2.7)*.03,lz=Math.cos(dn*.9)*.06+Math.sin(dn*2.2)*.03;
-  g.segs.forEach((sg,i)=>{const ph=dn*3.2-i*.85,a=(.1+.05*Math.sin(dn*1.4+i*.3))*d;
-    sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(ph)*a+lz*d-land*sg.base*.6*d;
-    sg.rotation.x=Math.cos(ph)*a+lx*d+tilt*.1;sg.rotation.y=Math.sin(dn*2-i*.6)*.12*d});
+  g.segs.forEach((sg,i)=>{const ph=dn*3.2-i*.42,a=(.075+.035*Math.sin(dn*1.4+i*.15))*d;
+    sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(ph)*a+lz*d*.5-land*sg.base*.6*d;
+    sg.rotation.x=Math.cos(ph)*a+lx*d*.5+tilt*.05});
   g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(dn*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(dn*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
     /* idle: every head lives on its own clock. Random-interval chomps, its own look-around, and lick bursts */
