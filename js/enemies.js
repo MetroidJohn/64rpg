@@ -2,6 +2,7 @@
 const TYPES={
   moth:{name:'Dustwing Moth',hp:42,dmg:[8,12],move:4,ranged:1,build:buildMoth,anim:animMoth},
   cat:{name:'Fangcat',hp:55,dmg:[4,6],move:10,build:buildCat,anim:animCat},
+  sapling:{name:'Spitting Sapling',hp:40,dmg:[2,4],move:0,atk:'sap',range:99,build:buildSapling,anim:animSapling},
   sledge:{name:'Sledge',hp:260,dmg:[18,24],move:5,boss:1,xp:50,build:buildSledge,anim:animSledge}
 };
 function spawnGolem(type,pos){

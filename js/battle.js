@@ -28,7 +28,7 @@ function startBattle(){
     clearGolems();flattenAt(P.pos.x,P.pos.z);
     const n=1+(Math.random()*3|0);B.count=n;const fwd=new V(Math.sin(P.face),0,Math.cos(P.face));
     for(let i=0;i<n;i++){const d=fwd.clone().applyAxisAngle(new V(0,1,0),(i-(n-1)/2)*.6);const pos=P.pos.clone().addScaledVector(d,rnd(6.5,8.5));collide(pos,1);
-      const ty=Math.random()<.5?'moth':'cat';const g=spawnGolem(ty,pos);g.face=Math.atan2(-d.x,-d.z);burst(pos.clone().setY(.6),0xc9b6ff,14,3)}
+      const ty=['moth','cat','sapling'][Math.random()*3|0];const g=spawnGolem(ty,pos);g.face=Math.atan2(-d.x,-d.z);burst(pos.clone().setY(.6),0xc9b6ff,14,3)}
     cam.yaw=P.face+Math.PI;B.turn=0;
     toast(n===1?'A creature ambushes you!':n+' creatures ambush you!');
     later(1.2,playerTurn);
@@ -97,6 +97,34 @@ const ATTACK={
       });
     });
   },
+  sap(g){
+    /* 8 consecutive seed spits; each re-aims a small red circle at the player, dodge ring stays put */
+    const R=.95,inhale=1.1,aim=.45,fl=.3,N=8;
+    let c=P.pos.clone().setY(0);
+    startDodge(c,R,inhale+fl,`<b>${g.T.name}</b> sucks in a mouthful of seeds… dodge 8 spits!`);
+    setMode(g,'inhale');sfx('windup');
+    const shot=i=>{
+      if(!okG(g)){endDodge();return nextEnemy()}
+      setMode(g,'spit');sfx('spit');banner(`<b>${g.T.name}</b> spits! Seed ${i+1} of ${N}`);
+      const from=new V();g.head.getWorldPosition(from);from.y+=.05;const to=c.clone();
+      const seed=new THREE.Group();const sm=mesh(flat(new THREE.IcosahedronGeometry(.12,0)),lam(0xa8743a));sm.scale.set(.75,.75,1.2);seed.add(sm);
+      area({pos:from.clone(),r:0,life:fl,every:99,obj:seed,onUpdate:a=>{const k=Math.min(1,a.t/fl);a.pos.lerpVectors(from,to,k);a.pos.y=from.y*(1-k)+Math.sin(k*Math.PI)*.7;seed.rotation.x+=.5;if(Math.random()<.5)puff(a.pos,0xcff4ff,{n:1,spd:.2,g:5,life:.3,size:.04})}});
+      later(fl,()=>{
+        danger.visible=false;B.shake=.06;
+        burst(to.clone().setY(.15),0x8a5a2a,8,2.2,.08);
+        hitPlayer(to,R,g.T.dmg);
+        if(P.hp<=0){endDodge();setMode(g,null);return later(.5,nextEnemy)}
+        if(i<N-1)later(.12,()=>{
+          if(!okG(g)){endDodge();return nextEnemy()}
+          c=P.pos.clone().setY(0);
+          B.dz={c,R,t:0,wu:aim+fl};danger.position.set(c.x,.08,c.z);danger.scale.setScalar(R);danger.visible=true;
+          later(aim,()=>shot(i+1));
+        });
+        else later(.6,()=>{endDodge();setMode(g,null);nextEnemy()});
+      });
+    };
+    later(inhale,()=>shot(0));
+  },
   cat(g){
     const R=1.4,lick=1.4,glim=.5,win=.7;
     let c=P.pos.clone().setY(0);
@@ -143,7 +171,7 @@ function nextEnemy(){
   later(dur+.15,()=>{
     if(!okG(g))return nextEnemy();
     const d=g.pos.distanceTo(P.pos);
-    if(g.T.ranged?d<=9:d<=reach+.5)ATTACK[g.T.ranged?'moth':'cat'](g);
+    if(g.T.range?d<=g.T.range:g.T.ranged?d<=9:d<=reach+.5)ATTACK[g.T.atk||(g.T.ranged?'moth':'cat')](g);
     else later(.4,nextEnemy);
   });
 }
