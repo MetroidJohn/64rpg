@@ -39,21 +39,22 @@ function animSapling(g,dt){
   if(gq<1&&Math.random()<dt*25)puff(g.pos.clone().setY(.1),0x7a5530,{n:1,spd:1.2,up:1.5,life:.4,size:.08});
   const e=gq<1?1+2.2*Math.pow(gq-1,3)+1.2*Math.pow(gq-1,2):1;
   g.rig.scale.set(Math.max(.05,Math.min(1,gq*1.6))*1,Math.max(.02,e),Math.max(.05,Math.min(1,gq*1.6)));
-  /* idle sway, lazy chomp */
-  let sway=Math.sin(t*1.6)*.08,tilt=0,open=.28+Math.sin(t*2.3)*.1,cheek=1,lunge=0;
-  if(m==='inhale'){const k=Math.min(1,g.mt/1);tilt=-.45*k;open=.05;cheek=1+.18*k+Math.sin(t*30)*.02*k;sway*=.3}
-  else if(m==='spit'){const k=Math.max(0,1-g.mt/.28);tilt=.35*k-.15*(1-k);open=.05+.75*k;lunge=.25*k;cheek=1.08-.08*k}
+  /* idle sway and big chomps; attacking: mouth gapes wide, tongue whirls in circles */
+  let sway=Math.sin(t*1.6)*.08,tilt=0,open=.4+Math.sin(t*2.3)*.22,cheek=1,lunge=0,wild=0;
+  if(m==='inhale'){const k=Math.min(1,g.mt/.5);tilt=-.5*k;open=.4+.75*k+Math.sin(t*9)*.08;cheek=1+.12*k;sway*=.3;wild=k}
+  else if(m==='spit'){const k=Math.max(0,1-g.mt/.18);tilt=.4*k-.3*(1-k);open=.95+.3*k+Math.sin(t*11)*.07;lunge=.3*k;cheek=1.1-.1*k;wild=1}
   g.s1.rotation.x=sway*.6+tilt*.3;g.s2.rotation.x=sway+tilt*.6;g.s1.rotation.z=Math.sin(t*1.1)*.05;
-  g.head.rotation.x=tilt*.4;g.head.position.z=lunge;
+  g.head.rotation.x=tilt*.4-open*.22;g.head.position.z=lunge;
   g.jaw.rotation.x=open;g.up.scale.set(1.05*cheek,.72*cheek,cheek);
-  g.crown.rotation.y=Math.sin(t*.9)*.3;
+  g.crown.rotation.y=Math.sin(t*.9)*.3+wild*t*4;
   /* limp little fangs dangle and wobble */
-  g.fangs.forEach(f=>{f.rotation.z=Math.sin(t*5+f.userData.i*1.7)*.35;f.rotation.x=Math.sin(t*4.2+f.userData.i)*.25});
-  /* tongue twirls around, flopping out of the mouth */
-  const tw=m==='inhale'?.3:1;g.troot.rotation.y=Math.sin(t*2.2)*.6*tw;g.troot.rotation.x=-.2+Math.sin(t*1.7)*.15;
-  g.tongue.forEach((s,i)=>{if(!i)return;s.rotation.x=(.32+Math.sin(t*4.5-i*.9)*.35)*tw;s.rotation.z=Math.sin(t*3.1-i*.8)*.45*tw;s.rotation.y=Math.cos(t*3.6-i*.7)*.4*tw});
+  g.fangs.forEach(f=>{f.rotation.z=Math.sin(t*(5+wild*7)+f.userData.i*1.7)*(.35+wild*.25);f.rotation.x=Math.sin(t*4.2+f.userData.i)*.25});
+  /* tongue swirls in loops out of the mouth; faster, longer and wilder when attacking */
+  const w=2.6+wild*6.5,amp=.55+wild*.5;
+  g.troot.rotation.y=Math.sin(t*w)*amp;g.troot.rotation.x=-.25-open*.35+Math.cos(t*w)*amp*.7;g.troot.scale.setScalar(1+wild*.35);
+  g.tongue.forEach((s,i)=>{if(!i)return;const ph=t*w-i*.75;s.rotation.x=.25+Math.cos(ph)*(.3+wild*.2);s.rotation.y=Math.sin(ph)*(.4+wild*.3);s.rotation.z=Math.sin(t*3.1-i*.8)*.35});
   /* saliva drips from the tongue */
-  if(Math.random()<dt*(m==='inhale'?3:6)){const p=new V();g.tip.getWorldPosition(p);puff(p,0xcff4ff,{n:1,spd:.05,g:7,life:.7,size:.05})}
+  if(Math.random()<dt*(6+wild*22)){const p=new V();g.tip.getWorldPosition(p);puff(p,0xcff4ff,{n:1,spd:.05+wild*.9,g:7,life:.7,size:.05})}
   g.glowing=m==='inhale';
-  if(g.glowing){const k=Math.min(1,g.mt/1);g.mats[2].emissive.setRGB(.45*k,.1*k,.05*k)}
+  if(g.glowing){const k=Math.min(1,g.mt/.5);g.mats[2].emissive.setRGB(.45*k,.1*k,.05*k)}
 }
