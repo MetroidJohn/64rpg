@@ -70,6 +70,8 @@
       if(glow)m.material.emissive.copy(eg).multiplyScalar(glow*Math.max(0,1-f.t*1.4)*Math.max(.15,Math.min(1,1.3-(m.position.y-.3)*.45)));
       if(tick)return tick(f,dt,m,vel)});
   }
+  // a cue on the runner's own clock (not later()), so lingering effects don't hold up the enemy turn
+  function after(fx,t,fn){fx(new THREE.Group(),t+1,f=>{if(f.t>=t){fn();return false}})}
   // sooty snow / grey rime flakes that flutter down
   function flake(fx,pos,col=SOOT,life=1.6){
     const m=new THREE.Mesh(flakeGeo,basic(col,{transparent:true,depthWrite:false}));m.position.copy(pos);m.scale.set(1,.4,1);
@@ -200,7 +202,7 @@
       met.position.y=.15-.2*k*k;met.scale.setScalar(t>4.8?1-(t-4.8)/.5:1);
       if(Math.random()<.06)smog(fx,met.position.clone().setY(.5),new V(rnd(-.1,.1),.8,rnd(-.1,.1)),{life:1.4,s0:.25,s1:.9,op:.6,glow:.4})});
     // 4) linger: a brooding smog bank over the blast, sooty snow falling from the cap...
-    later(.5,()=>{for(let i=0;i<12;i++){const a=i/12*TAU,r=rnd(.6,R*.75),h=rnd(.45,1.1),w=rnd(.25,.45)*(i%2?1:-1);
+    after(fx,.5,()=>{for(let i=0;i<12;i++){const a=i/12*TAU,r=rnd(.6,R*.75),h=rnd(.45,1.1),w=rnd(.25,.45)*(i%2?1:-1);
       const m=smog(fx,gp.clone().add(new V(Math.cos(a)*r,h,Math.sin(a)*r)),new V(),{life:4.6,s0:1,s1:2.3,op:.62,floor:0,drag:0,
         tick:(f,dt,mm,vel)=>{if(f.t<2.6){const aa=a+f.t*w;mm.position.set(gp.x+Math.cos(aa)*r,h+.1*Math.sin(f.t*2+a),gp.z+Math.sin(aa)*r);mm.material.opacity=.62*Math.min(1,f.t*2)}
           else{ // ...until a gust sweeps it away
@@ -209,7 +211,7 @@
     fx(new THREE.Group(),3,f=>{if(Math.random()<.85*(1-f.t/3)){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*R*.9;
       flake(fx,gp.clone().add(new V(Math.cos(a)*r,rnd(2,2.9),Math.sin(a)*r)),Math.random()<.65?SOOT:RIME,3)}});
     // the gust: wind streaks blow across in the aim direction
-    later(3.05,()=>{sfx('wind');sfx('whoosh');
+    after(fx,3.05,()=>{sfx('wind');sfx('whoosh');
       for(let i=0;i<14;i++){const s=new THREE.Mesh(streakGeo,basic(STREAK,{transparent:true,depthWrite:false,opacity:0,side:THREE.DoubleSide})),L=rnd(1.4,2.6),t0=rnd(0,.35);
         const st=gp.clone().addScaledVector(dir,-R-1).addScaledVector(side,rnd(-R,R)).setY(rnd(.3,1.9));s.lookAt(s.position.clone().add(side));s.visible=false;
         const q=new THREE.Quaternion().setFromUnitVectors(new V(1,0,0),dir);s.quaternion.copy(q);s.scale.set(L,1,1);
