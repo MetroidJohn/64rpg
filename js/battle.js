@@ -99,7 +99,7 @@ const ATTACK={
   },
   sap(g){
     /* 8 consecutive seed spits; each re-aims a small red circle at the player, dodge ring stays put */
-    const R=.95,inhale=1.1,aim=.45,fl=.3,N=8;
+    const R=.95,inhale=.75,aim=.22,fl=.2,N=8;
     let c=P.pos.clone().setY(0);
     startDodge(c,R,inhale+fl,`<b>${g.T.name}</b> sucks in a mouthful of seeds… dodge 8 spits!`);
     setMode(g,'inhale');sfx('windup');
@@ -109,12 +109,13 @@ const ATTACK={
       const from=new V();g.head.getWorldPosition(from);from.y+=.05;const to=c.clone();
       const seed=new THREE.Group();const sm=mesh(flat(new THREE.IcosahedronGeometry(.12,0)),lam(0xa8743a));sm.scale.set(.75,.75,1.2);seed.add(sm);
       area({pos:from.clone(),r:0,life:fl,every:99,obj:seed,onUpdate:a=>{const k=Math.min(1,a.t/fl);a.pos.lerpVectors(from,to,k);a.pos.y=from.y*(1-k)+Math.sin(k*Math.PI)*.7;seed.rotation.x+=.5;if(Math.random()<.5)puff(a.pos,0xcff4ff,{n:1,spd:.2,g:5,life:.3,size:.04})}});
+      for(let j=0;j<4;j++)puff(from,0xcff4ff,{n:1,spd:1.2,g:6,life:.4,size:.05});
       later(fl,()=>{
         danger.visible=false;B.shake=.06;
         burst(to.clone().setY(.15),0x8a5a2a,8,2.2,.08);
         hitPlayer(to,R,g.T.dmg);
         if(P.hp<=0){endDodge();setMode(g,null);return later(.5,nextEnemy)}
-        if(i<N-1)later(.12,()=>{
+        if(i<N-1)later(.05,()=>{
           if(!okG(g)){endDodge();return nextEnemy()}
           c=P.pos.clone().setY(0);
           B.dz={c,R,t:0,wu:aim+fl};danger.position.set(c.x,.08,c.z);danger.scale.setScalar(R);danger.visible=true;
