@@ -41,7 +41,7 @@ function buildSapling(){
     const hd=makeHead(face,.36+(k%2)*.04,false);hd.head.position.y=.08;heads.push(hd)});
   const top=makeHead(segs[8],.5,true);top.head.position.y=.6;heads.push(top);
   o.add(blob(1.3));
-  return {o,rig,segs,heads,branches,head:top.head,mats:[leafM,stemM,lipM],hy:2.3,barY:5.3,r:.6};
+  return {o,rig,segs,heads,branches,head:top.head,mats:[leafM,stemM,lipM],hy:2.3,barY:5.8,r:.6};
 }
 function animSapling(g,dt){
   const t=g.t,m=g.mode;
@@ -56,12 +56,10 @@ function animSapling(g,dt){
   const d=m?.35:1;
   let tilt=0,wild=0;
   if(m==='inhale'){const k=Math.min(1,g.mt/.4);tilt=-.35*k;wild=k}else if(m==='spit')wild=1;
-  /* hop: a springy bounce off the mound, squashing on each landing and stretching in the air */
+  /* bounce: roots stay planted; the stalk springs like a coil, stretching up then squashing down on each beat */
   const hp=(t*1.6)%1,air=hp<.55?Math.sin(hp/.55*Math.PI):0,land=hp>=.55?Math.sin((hp-.55)/.45*Math.PI):0;
   g.rig.rotation.y=Math.sin(t*.8)*.5*d+air*Math.sin(t*1.6*Math.PI)*.25*d;
-  g.rig.position.y=air*.5*d;
-  if(gq>=1){const sq=1-land*.18*d+air*.08*d;g.rig.scale.set(1+(1-sq)*.6,sq,1+(1-sq)*.6)}
-  if(d===1&&hp>=.55&&hp-dt*1.6<.55){burst(g.pos.clone().setY(.1),0x7a5530,6,1.5,.07)}
+  if(gq>=1){const sq=1+air*.16*d-land*.2*d;g.rig.scale.set(1+(1-sq)*.5,sq,1+(1-sq)*.5)}
   g.segs.forEach((sg,i)=>{sg.rotation.z=sg.base*(1+.35*Math.sin(t*1.3))+Math.sin(t*2.3-i*.75)*.07*d-land*sg.base*.6*d;sg.rotation.x=Math.sin(t*1.7-i*.6)*.07*d+tilt*.1});
   g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(t*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(t*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
