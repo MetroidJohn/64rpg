@@ -26,7 +26,7 @@ function buildSapling(){
   }
   /* long, very bendy stalk: eighteen short jointed segments (knuckles hide the seams) with a built-in S-curve */
   const NS=18,segs=[];let par=rig;
-  for(let i=0;i<NS;i++){const f=i/NS,b=.19-.1*f,t=.19-.1*(i+1)/NS,h=.27,sg=new THREE.Group();sg.position.y=i?h:0;sg.base=Math.sin(f*TAU*1.1+.4)*.055;par.add(sg);
+  for(let i=0;i<NS;i++){const f=i/NS,b=.19-.1*f,t=.19-.1*(i+1)/NS,h=.27,sg=new THREE.Group();sg.position.y=i?h:0;sg.base=Math.sin(f*TAU*2)*.03;par.add(sg);
     sg.add(mesh(flat(new THREE.CylinderGeometry(t,b,h,6)),stemM,0,h/2,0));sg.add(mesh(flat(new THREE.IcosahedronGeometry(t*1.08,0)),stemM,0,h,0));sg.h=h;segs.push(sg);par=sg;
     if(i%2){const s=i%4===1?1:-1,lf=mesh(flat(new THREE.ConeGeometry(.1,.34,4)),leafM,-s*.15,h*.4,0);lf.scale.z=.3;lf.rotation.z=s*1.1;sg.add(lf)}}
   /* eight small heads, one per seed: seven on little side branches spiralling up the stalk, one on top */
@@ -60,12 +60,13 @@ function animSapling(g,dt){
   const dn=t*.25,hp=(dn*1.6)%1,air=hp<.55?Math.sin(hp/.55*Math.PI):0,land=hp>=.55?Math.sin((hp-.55)/.45*Math.PI):0;
   g.rig.rotation.y=Math.sin(dn*.8)*.5*d+air*Math.sin(dn*1.6*Math.PI)*.25*d;
   if(gq>=1){const sq=1+air*.16*d-land*.2*d;g.rig.scale.set(1+(1-sq)*.5,sq,1+(1-sq)*.5)}
-  /* slinky weave: a big rotating wave rolls up the stalk (each segment circles a little behind the one below),
-     with a slow drifting lean so it roams freely around its roots */
-  const lx=Math.sin(dn*1.1)*.06+Math.sin(dn*2.7)*.03,lz=Math.cos(dn*.9)*.06+Math.sin(dn*2.2)*.03;
-  g.segs.forEach((sg,i)=>{const ph=dn*3.2-i*.42,a=(.075+.035*Math.sin(dn*1.4+i*.15))*d;
-    sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(ph)*a+lz*d*.5-land*sg.base*.6*d;
-    sg.rotation.x=Math.cos(ph)*a+lx*d*.5+tilt*.05});
+  /* slinky weave: S-bends ripple up the stalk, trading between forward/back and side to side.
+     Each bend spans the whole stalk so the curves mostly cancel out, plus a gentle drifting lean (half the old one) */
+  const lx=Math.sin(dn*1.1)*.03+Math.sin(dn*2.7)*.015,lz=Math.cos(dn*.9)*.03+Math.sin(dn*2.2)*.015;
+  const mx=Math.sin(dn*.8),fb=.14*(.55+.45*mx)*d,sd=.14*(.55-.45*mx)*d,K=1.6*TAU/g.segs.length;
+  g.segs.forEach((sg,i)=>{
+    sg.rotation.x=Math.sin(dn*2.6-i*K)*fb+lx*d*.5+tilt*.05;
+    sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(dn*3.1-i*K+1.3)*sd+lz*d*.5-land*sg.base*.6*d});
   g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(dn*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(dn*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
     /* idle: every head lives on its own clock. Random-interval chomps, its own look-around, and lick bursts */
