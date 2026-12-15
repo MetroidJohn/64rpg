@@ -57,11 +57,11 @@ function animSapling(g,dt){
   let tilt=0,wild=0;
   if(m==='inhale'){const k=Math.min(1,g.mt/.4);tilt=-.35*k;wild=k}else if(m==='spit')wild=1;
   /* bounce: roots stay planted; the stalk springs like a coil, stretching up then squashing down on each beat */
-  const hp=(t*1.6)%1,air=hp<.55?Math.sin(hp/.55*Math.PI):0,land=hp>=.55?Math.sin((hp-.55)/.45*Math.PI):0;
-  g.rig.rotation.y=Math.sin(t*.8)*.5*d+air*Math.sin(t*1.6*Math.PI)*.25*d;
+  const dn=t*.25,hp=(dn*1.6)%1,air=hp<.55?Math.sin(hp/.55*Math.PI):0,land=hp>=.55?Math.sin((hp-.55)/.45*Math.PI):0;
+  g.rig.rotation.y=Math.sin(dn*.8)*.5*d+air*Math.sin(dn*1.6*Math.PI)*.25*d;
   if(gq>=1){const sq=1+air*.16*d-land*.2*d;g.rig.scale.set(1+(1-sq)*.5,sq,1+(1-sq)*.5)}
-  g.segs.forEach((sg,i)=>{sg.rotation.z=sg.base*(1+.35*Math.sin(t*1.3))+Math.sin(t*2.3-i*.75)*.07*d-land*sg.base*.6*d;sg.rotation.x=Math.sin(t*1.7-i*.6)*.07*d+tilt*.1});
-  g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(t*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(t*2.1+j)*.12*d});
+  g.segs.forEach((sg,i)=>{sg.rotation.z=sg.base*(1+.35*Math.sin(dn*1.3))+Math.sin(dn*2.3-i*.75)*.07*d-land*sg.base*.6*d;sg.rotation.x=Math.sin(dn*1.7-i*.6)*.07*d+tilt*.1});
+  g.branches.forEach((br,j)=>{br.rotation.z=br.base+Math.sin(dn*2.6+j*1.3)*.18*d;br.rotation.x=Math.cos(dn*2.1+j)*.12*d});
   g.heads.forEach((h,j)=>{
     const tt=t*h.sp+h.ph;let open=.4+Math.sin(tt*2.3)*.22,cheek=1,lunge=0,ht=tilt;
     if(m==='inhale')open=.4+.75*wild+Math.sin(tt*9)*.08,cheek=1+.12*wild;
