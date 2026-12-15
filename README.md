@@ -21,6 +21,8 @@ css/style.css         HUD and menu styles
 js/util.js            tiny helpers ($, V, rnd, TAU)
 js/spellbook.js       elements, the 69 spell recipes, names and costs
 js/renderer.js        N64 look: low internal resolution, lights, textures, material helpers
+js/terrain.js         rolling ground (noise heights), dirt overlay, flattening under battles, world group
+js/landmarks.js       dirt path, abandoned houses, the well, Sledge's homestead and shed
 js/world.js           the overworld field: trees, rocks, standing stones, collision
 js/wizard.js          the player wizard model and player state (P)
 js/creatures.js       Dustwing Moth and Fangcat: models and idle animations
