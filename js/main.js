@@ -110,4 +110,4 @@ function step(dt){
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());step(dt);renderer.render(scene,camera)}
 hud();loop();
-window.__game={forceBoss:k=>{G_FORCE=k},SL,BOSS,bossTurn,startBoss,BOSS_AT,TYPES,B,SPELLS,mixKey,gainXP,pickReward,swingStaff,B,startBattle,endPlayerTurn,alive,P,golems,cast,load,known,CAST};
+window.__game={forceBoss:k=>{G_FORCE=k},forceOrc:k=>{ORC_FORCE=k},SL,BOSS,bossTurn,startBoss,BOSS_AT,TYPES,B,SPELLS,mixKey,gainXP,pickReward,swingStaff,B,startBattle,endPlayerTurn,alive,P,golems,cast,load,known,CAST};
