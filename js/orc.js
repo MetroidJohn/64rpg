@@ -78,7 +78,7 @@ function buildOrc(){
   return {o,rig,hips,torso,head,neck,jaw,belly:bellyG,arms,legs,club,mats:[skin,pants,belly,skinD],hy:1.4,barY:3.0,r:.85};
 }
 /* idle beat: P seconds per loop; four pounds, then a roar, then a short breather */
-const ORC_IDLE={P:6.6,beat:.7,pounds:4,roar:[2.95,5.0]};
+const ORC_IDLE={P:8.05,beat:1.05,pounds:4,roar:[4.4,6.45]};
 function animOrc(g,dt){
   const t=g.t,m=g.mode,mt=g.mt,A=g.arms,L=g.legs;
   const br=Math.sin(t*2.4);
@@ -88,6 +88,9 @@ function animOrc(g,dt){
   /* one overhead pound/chop of the club, k: 0 = raised over his head, 1 = club head on the ground */
   const chop=(k,sd=0)=>{pose.a0=[lp(-2.75,-.95,k),0,lp(-.05,.18,k)];pose.a1=[lp(-2.65,-.92,k),0,lp(.05,-.3,k)];pose.e0=[lp(-.35,-.15,k),0,0];pose.e1=[lp(-.45,-.2,k),0,0];
     pose.h=lp(.1,-.15,k);pose.lean=lp(-.22,.42,k);pose.dip=lp(0,.16,k);pose.k0=pose.k1=lp(.05,.45,k);pose.l0=[lp(0,-.35,k),0,0];pose.l1=[lp(0,.1,k),0,0];pose.tw=sd*lp(.55,-.4,k)};
+  /* idle pound: club starts upright in front of his face (forearm up, club pointing at the sky), then swings forward and down */
+  const pound=k=>{chop(k);pose.a0=[lp(-1.45,-.95,k),0,lp(.05,.18,k)];pose.a1=[lp(-1.35,-.92,k),0,lp(-.15,-.3,k)];pose.e0=[lp(-1.55,-.15,k),0,0];pose.e1=[lp(-1.5,-.2,k),0,0];
+    pose.h=lp(-.05,-.15,k);pose.lean=lp(-.08,.42,k)};
   const roarPose=k=>{pose.a0=[lp(-.25,-2.55,k),0,lp(-.25,-.55,k)];pose.e0=[lp(-.45,-.5,k),0,0];pose.h=lp(0,.25,k);
     pose.a1=[lp(-.12,-.55,k),0,lp(.3,1.25,k)];pose.e1=[lp(-.35,-1.6,k),0,0];pose.lean=-.38*k;pose.look=-.55*k;pose.jaw=lp(.08,.85,k);pose.dip=.1*k;pose.k0=pose.k1=.2*k};
   const ring=(c,n=1)=>{for(let i=0;i<14*n;i++){const a=rnd(0,TAU),r=rnd(.1,.7*n);puff(c.clone().add(new V(Math.cos(a)*r,.12,Math.sin(a)*r)),i%3?0xb8a27a:0x6b5a44,{n:1,spd:.8,up:1.8,life:.6,size:.13})}};
@@ -99,7 +102,7 @@ function animOrc(g,dt){
     const crossed=th=>pv===p?false:pv<p?(pv<th&&p>=th):(th>pv||p>=th);
     if(p<I.beat*I.pounds){const u=(p%I.beat)/I.beat,hitAt=.72;
       const k=u<.5?1-ez(u/.5):u<hitAt?ez((u-.5)/(hitAt-.5)):1-ez((u-hitAt-.12)/.3)*.15;
-      chop(k);pose.jaw=.25+.2*k;pose.look=.25*k;
+      pound(k);pose.jaw=.25+.2*k;pose.look=.25*k;
       if(u>hitAt&&u<hitAt+.12)g.rig.position.x=Math.sin(t*70)*.02;
       for(let b=0;b<I.pounds;b++)if(crossed(b*I.beat+hitAt*I.beat)){const c=new V();g.club.userData.tip.getWorldPosition(c);c.y=.05;ring(c);sfx('thud');g.jig=1}}
     else if(p<I.roar[1]){const q=p-I.roar[0],k=q<0?ez((p-I.beat*I.pounds)/.25)*.15:ez(q/.25)*(1-ez((q-1.75)/.3));roarPose(Math.max(k,0));
