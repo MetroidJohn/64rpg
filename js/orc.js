@@ -88,9 +88,10 @@ function animOrc(g,dt){
   /* one overhead pound/chop of the club, k: 0 = raised over his head, 1 = club head on the ground */
   const chop=(k,sd=0)=>{pose.a0=[lp(-2.75,-.95,k),0,lp(-.05,.18,k)];pose.a1=[lp(-2.65,-.92,k),0,lp(.05,-.3,k)];pose.e0=[lp(-.35,-.15,k),0,0];pose.e1=[lp(-.45,-.2,k),0,0];
     pose.h=lp(.1,-.15,k);pose.lean=lp(-.22,.42,k);pose.dip=lp(0,.16,k);pose.k0=pose.k1=lp(.05,.45,k);pose.l0=[lp(0,-.35,k),0,0];pose.l1=[lp(0,.1,k),0,0];pose.tw=sd*lp(.55,-.4,k)};
-  /* idle pound: club starts upright in front of his face (forearm up, club pointing at the sky), then swings forward and down */
-  const pound=k=>{chop(k);pose.a0=[lp(-1.45,-.95,k),0,lp(.05,.18,k)];pose.a1=[lp(-1.35,-.92,k),0,lp(-.15,-.3,k)];pose.e0=[lp(-1.55,-.15,k),0,0];pose.e1=[lp(-1.5,-.2,k),0,0];
-    pose.h=lp(-.05,-.15,k);pose.lean=lp(-.08,.42,k)};
+  /* idle pound: both hands on the handle; the club starts cocked up and back over his shoulder, then he brings it down in front of him */
+  const pound=k=>{chop(k);pose.a0=[lp(-1.08,-.98,k),lp(.32,-.1,k),lp(.71,.42,k)];pose.e0=[lp(-1.7,-.17,k),0,0];
+    pose.a1=[lp(-3.04,-.38,k),lp(-.34,.35,k),lp(-1.15,-1.05,k)];pose.e1=[lp(0,-.23,k),0,0];
+    pose.h=lp(-.66,-.13,k);pose.hz=lp(.71,-.88,k);pose.ty=lp(-.09,.37,k);pose.lean=lp(-.08,.42,k)};
   const roarPose=k=>{pose.a0=[lp(-.25,-2.55,k),0,lp(-.25,-.55,k)];pose.e0=[lp(-.45,-.5,k),0,0];pose.h=lp(0,.25,k);
     pose.a1=[lp(-.12,-.55,k),0,lp(.3,1.25,k)];pose.e1=[lp(-.35,-1.6,k),0,0];pose.lean=-.38*k;pose.look=-.55*k;pose.jaw=lp(.08,.85,k);pose.dip=.1*k;pose.k0=pose.k1=.2*k};
   const ring=(c,n=1)=>{for(let i=0;i<14*n;i++){const a=rnd(0,TAU),r=rnd(.1,.7*n);puff(c.clone().add(new V(Math.cos(a)*r,.12,Math.sin(a)*r)),i%3?0xb8a27a:0x6b5a44,{n:1,spd:.8,up:1.8,life:.6,size:.13})}};
@@ -134,9 +135,9 @@ function animOrc(g,dt){
   /* apply pose */
   A[0].rotation.set(pose.a0[0],pose.a0[1],pose.a0[2]);A[1].rotation.set(pose.a1[0],pose.a1[1],pose.a1[2]);
   A[0].userData.el.rotation.set(pose.e0[0],pose.e0[1],pose.e0[2]);A[1].userData.el.rotation.set(pose.e1[0],pose.e1[1],pose.e1[2]);
-  g.club.rotation.set(pose.h,0,0);
+  g.club.rotation.set(pose.h,0,pose.hz||0);
   L[0].rotation.set(pose.l0[0],0,-.12+pose.l0[2]);L[1].rotation.set(pose.l1[0],0,.12+pose.l1[2]);L[0].userData.kn.rotation.x=pose.k0;L[1].userData.kn.rotation.x=pose.k1;
-  g.torso.rotation.set(pose.lean,pose.tw,0);if(pose.tw)g.rig.rotation.y=pose.tw*.3;
+  g.torso.rotation.set(pose.lean,pose.tw+(pose.ty||0),0);if(pose.tw)g.rig.rotation.y=pose.tw*.3;
   g.hips.position.y=.92-pose.dip;g.torso.position.y=.14+br*.012;
   g.neck.rotation.x=pose.look-pose.lean*.5;g.jaw.rotation.x=pose.jaw;
   /* belly jiggle after every impact, plus breathing */
