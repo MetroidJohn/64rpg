@@ -78,7 +78,8 @@ function buildOrc(){
   return {o,rig,hips,torso,head,neck,jaw,belly:bellyG,arms,legs,club,mats:[skin,pants,belly,skinD],hy:1.4,barY:3.0,r:.85};
 }
 /* idle beat: P seconds per loop; four pounds, then a roar, then a short breather */
-const ORC_IDLE={P:8.05,beat:1.05,pounds:4,roar:[4.4,6.45]};
+/* idle timeline (seconds): raise club, slam, hold, roar, then a long belly scratch until the loop restarts */
+const ORC_IDLE={up:.53,hit:.76,hold:1.25,roar:[1.6,3.35],rest:3.8,P:10.3};
 function animOrc(g,dt){
   const t=g.t,m=g.mode,mt=g.mt,A=g.arms,L=g.legs;
   const br=Math.sin(t*2.4);
@@ -98,19 +99,26 @@ function animOrc(g,dt){
   if(g.walking&&!m){const w=t*9;pose.l0=[Math.sin(w)*.55,0,0];pose.l1=[-Math.sin(w)*.55,0,0];pose.k0=Math.max(0,Math.sin(w+1.4))*.7;pose.k1=Math.max(0,-Math.sin(w+1.4))*.7;
     pose.a1=[Math.sin(w)*.45,0,.3];pose.dip=Math.abs(Math.cos(w))*.07;g.rig.rotation.z=Math.sin(w)*.07;g.jig=Math.max(g.jig,.35)}
   else if(!m){
-    /* idle: pound, pound, pound, pound… ROAR */
+    /* idle: one big pound of the club, a ROAR, then a long, lazy belly scratch */
     const I=ORC_IDLE,p=(t+g.seed)%I.P,pv=g.lastP??p;g.lastP=p;
     const crossed=th=>pv===p?false:pv<p?(pv<th&&p>=th):(th>pv||p>=th);
-    if(p<I.beat*I.pounds){const u=(p%I.beat)/I.beat,hitAt=.72;
-      const k=u<.5?1-ez(u/.5):u<hitAt?ez((u-.5)/(hitAt-.5)):1-ez((u-hitAt-.12)/.3)*.15;
-      pound(k);pose.jaw=.25+.2*k;pose.look=.25*k;
-      if(u>hitAt&&u<hitAt+.12)g.rig.position.x=Math.sin(t*70)*.02;
-      for(let b=0;b<I.pounds;b++)if(crossed(b*I.beat+hitAt*I.beat)){const c=new V();g.club.userData.tip.getWorldPosition(c);c.y=.05;ring(c);sfx('thud');g.jig=1}}
-    else if(p<I.roar[1]){const q=p-I.roar[0],k=q<0?ez((p-I.beat*I.pounds)/.25)*.15:ez(q/.25)*(1-ez((q-1.75)/.3));roarPose(Math.max(k,0));
-      if(q>.2&&q<1.8){g.head.rotation.y=Math.sin(t*38)*.09;g.head.rotation.z=Math.sin(t*23)*.06;pose.jaw+=Math.sin(t*45)*.05;g.jig=Math.max(g.jig,.5);
-        if(Math.random()<dt*14){const c=new V();g.head.getWorldPosition(c);c.add(new V(Math.sin(g.face),.05,Math.cos(g.face)).multiplyScalar(.35));puff(c,0xe8f4e0,{n:1,spd:1.4,g:-.5,life:.4,size:.06})}}
-      if(crossed(I.roar[0]))sfx('roar')}
-    else{const q=p-I.roar[1];/* breather: chest heaves, scratches the belly */pose.dip=.04*Math.sin(q*9);pose.a1=[-.55,0,.15];pose.e1=[-1.2,0,Math.sin(q*18)*.2]}
+    const base=JSON.stringify(pose),make=f=>{const sv=JSON.stringify(pose);Object.assign(pose,JSON.parse(base));f();const r=JSON.parse(JSON.stringify(pose));Object.assign(pose,JSON.parse(sv));return r};
+    const mix=(A,B,k)=>{for(const key in B)pose[key]=Array.isArray(B[key])?B[key].map((v,i)=>lp(A[key]?.[i]??0,v,k)):lp(A[key]??0,B[key],k)};
+    const stand=JSON.parse(base),up=make(()=>{pound(0);pose.jaw=.3}),hit=make(()=>{pound(1);pose.jaw=.45;pose.look=.25}),roarP=make(()=>roarPose(1));
+    const scratch=q=>{const w=Math.sin(q*13),sigh=Math.max(0,Math.sin(q*.9));
+      pose.a1=[-.62+w*.1,0,-.12];pose.e1=[-1.15,0,w*.28];pose.look=.18+.06*Math.sin(q*.7);pose.jaw=.12+.1*sigh;pose.dip=.02*Math.sin(q*2.2);
+      pose.lean=-.06*sigh;if(p>=I.roar[1]){g.head.rotation.z=Math.sin(q*.6)*.12;if(Math.abs(w)>.97)g.jig=Math.max(g.jig,.25)}};
+    const sc=make(()=>scratch(p-I.rest));
+    if(p<I.up)mix(stand,up,ez(p/I.up));
+    else if(p<I.hit)mix(up,hit,ez((p-I.up)/(I.hit-I.up)));
+    else if(p<I.hold){mix(hit,hit,1);if(p<I.hit+.12)g.rig.position.x=Math.sin(t*70)*.02}
+    else if(p<I.roar[0])mix(hit,roarP,ez((p-I.hold)/(I.roar[0]-I.hold)));
+    else if(p<I.roar[1]){mix(roarP,roarP,1);g.head.rotation.y=Math.sin(t*38)*.09;g.head.rotation.z=Math.sin(t*23)*.06;pose.jaw+=Math.sin(t*45)*.05;g.jig=Math.max(g.jig,.5);
+      if(Math.random()<dt*14){const c=new V();g.head.getWorldPosition(c);c.add(new V(Math.sin(g.face),.05,Math.cos(g.face)).multiplyScalar(.35));puff(c,0xe8f4e0,{n:1,spd:1.4,g:-.5,life:.4,size:.06})}}
+    else if(p<I.rest)mix(roarP,sc,ez((p-I.roar[1])/(I.rest-I.roar[1])));
+    else mix(sc,stand,ez((p-(I.P-.5))/.5));
+    if(crossed(I.hit)){const c=new V();g.club.userData.tip.getWorldPosition(c);c.y=.05;ring(c);sfx('thud');g.jig=1}
+    if(crossed(I.roar[0]-.1))sfx('roar');
   }
   /* attacks (see js/orc-attacks.js) */
   else if(m==='smashUp'){const k=ez(mt/.6);chop(1-k);pose.a0[0]=lp(-.25,-2.95,k);pose.a1[0]=lp(-.12,-2.85,k);pose.lean=-.3*k;pose.jaw=.25+.45*k;pose.look=-.3*k;
