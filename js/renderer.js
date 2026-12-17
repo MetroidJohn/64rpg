@@ -8,8 +8,9 @@ const SKY=0x3b2a63;
 scene.background=new THREE.Color(SKY);
 scene.fog=new THREE.Fog(SKY,9,30);
 const camera=new THREE.PerspectiveCamera(58,4/3,.1,120);
+let RES_H=0; // 0 = the N64 look (240 px tall); the NPC room sets a sharp height
 function resize(){
-  const H=240,W=Math.max(180,Math.round(H*innerWidth/innerHeight));
+  const H=RES_H||240,W=Math.max(180,Math.round(H*innerWidth/innerHeight));
   renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);resize();

@@ -71,3 +71,4 @@ h1 small{display:block;font-size:17px;color:var(--ink);letter-spacing:0;opacity:
 @media(max-width:600px){h1{font-size:26px}#sname{min-width:110px;font-size:20px}#els button{padding:4px 8px}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 body.gallery #bottom,body.gallery #turn{display:none}
+body.gallery #c{image-rendering:auto}

@@ -1,5 +1,6 @@
 // Debug tool: the NPC room. A separate scene with every NPC model (NPC.list) lined up and idling,
 // one row per category. The "NPC room" button (top right) swaps the wizard between the field and this room.
+// The room renders at screen resolution (RES_H), not the field's 240 px.
 // While in the room, battles, casting and the field are paused; walking and the camera work as usual.
 const GAL={on:false,scene:new THREE.Scene(),figs:[],pos:new V(0,0,13),face:Math.PI,walk:0,W:24,D:26};
 {
@@ -40,6 +41,8 @@ function galToggle(){
   if(GAL.on){GAL.scene.add(wiz);GAL.pos.set(0,0,13);GAL.face=Math.PI;cam.yaw=0}else scene.add(wiz);
   for(const k in keys)keys[k]=false;
   $('#dbgnpc').textContent=GAL.on?'Back to field':'NPC room';
+  /* the room renders at screen resolution so the models' details stay readable when zoomed out */
+  RES_H=GAL.on?Math.min(1440,Math.round(innerHeight*Math.min(2,devicePixelRatio||1))):0;resize();
   document.body.classList.toggle('gallery',GAL.on);canvas.focus();
 }
 function galStep(dt){
