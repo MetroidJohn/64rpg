@@ -5,6 +5,7 @@ const cam={yaw:0,pitch:.42,dist:7.5};
 addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;
   keys[e.code]=true;
+  if(GAL.on)return; // NPC room: only walking and camera keys
   const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);
   if(P.choosing){if(i>=0)pickReward(i);return}
   if(i>=0)load(ORDER[i]);
@@ -29,7 +30,7 @@ canvas.addEventListener('pointermove',e=>{
   if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
   cam.yaw-=dx*.008;cam.pitch=Math.min(1.2,Math.max(.12,cam.pitch+dy*.005));
 });
-const up=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;return}if(drag&&drag.id===e.pointerId){if(drag.moved<6&&e.pointerType!=='touch')cast();drag=null}};
+const up=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;return}if(drag&&drag.id===e.pointerId){if(drag.moved<6&&e.pointerType!=='touch'&&!GAL.on)cast();drag=null}};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.min(13,Math.max(4,cam.dist+e.deltaY*.01))},{passive:false});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
