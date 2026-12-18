@@ -10,7 +10,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1{margin:0;font-size:34px;font-weight:400;color:var(--gold);text-shadow:3px 3px 0 #000;letter-spacing:1px;line-height:1}
 h1 small{display:block;font-size:17px;color:var(--ink);letter-spacing:0;opacity:.85}
 #stats{font-size:20px;text-shadow:2px 2px 0 #000;text-align:right}
-#dbgxp,#dbgrst,#dbgnpc{margin-top:6px;border-color:#ff8ad8;color:#ffc4ee;font-size:17px}
+#dbgxp,#dbgrst,#dbgnpc,#dbgmon{margin-top:6px;border-color:#ff8ad8;color:#ffc4ee;font-size:17px}
 #grim{position:absolute;top:112px;right:12px;width:min(300px,calc(100vw - 24px));background:var(--panel);border:2px solid #6b56a8;border-radius:8px;padding:10px 12px;display:none;pointer-events:auto;max-height:calc(100vh - 230px);overflow:auto}
 #grim.on{display:block}
 #grim h2{margin:0 0 6px;font-size:24px;font-weight:400;color:var(--gold)}
