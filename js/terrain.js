@@ -4,7 +4,6 @@
 // All static scenery goes in `world`. The world group is shifted down by REF so the ground under the
 // player stays near y=0; spells and battle markers keep using y=0 and still look right.
 const world=new THREE.Group();scene.add(world);
-const ARENA=68;
 const obst=[];
 const _hash=(i,j)=>{let h=(Math.imul(i,374761393)+Math.imul(j,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
 function vnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
@@ -15,7 +14,11 @@ function hRaw(x,z){return vnoise(x/24+3.1,z/24-7.7)*1.7+vnoise(x/9-2.3,z/9+5.4)*
 /* level clearings: [x, z, flat radius, blend radius, height] */
 const CLEARINGS=[[0,0,10,17,0]];
 function clearing(x,z,r0,r1,h){CLEARINGS.push([x,z,r0,r1,h===undefined?hBase(x,z):h])}
-function hBase(x,z){let h=hRaw(x,z);for(const c of CLEARINGS){const w=1-smooth01(c[2],c[3],Math.hypot(x-c[0],z-c[1]));if(w>0)h+=(c[4]-h)*w}return h}
+function hBase(x,z){let h=hRaw(x,z);for(const c of CLEARINGS){const w=1-smooth01(c[2],c[3],Math.hypot(x-c[0],z-c[1]));if(w>0)h+=(c[4]-h)*w}return h+mountainH(x,z)}
+/* past the mountain line the ground climbs into rocky slopes; a notch stays low at the cave mouth */
+function mountainH(x,z){const d=boundSigned(x,z);if(d<-1.5)return 0;
+  const notch=smooth01(2.5,8,Math.hypot(x-CAVE_AT.x,z-CAVE_AT.z));
+  return smooth01(-1.5,16,d)*(14+vnoise(x/7+40,z/7-9)*5+vnoise(x/2.5,z/2.5)*.8)*notch}
 /* battle flattening: FL.k goes 1 during a fight, back to 0 after */
 const FL={x:0,z:0,h:0,k:0,applied:0,r0:12,r1:17};
 const flatW=(x,z)=>FL.k>0?FL.k*(1-smooth01(FL.r0,FL.r1,Math.hypot(x-FL.x,z-FL.z))):0;
@@ -24,13 +27,13 @@ let REF=0;
 const gY=(x,z)=>hNow(x,z)-REF;
 
 /* ground mesh */
-const GSIZE=150,GSEG=100;
+const GSIZE=200,GSEG=140;
 const groundGeo=new THREE.PlaneGeometry(GSIZE,GSIZE,GSEG,GSEG).rotateX(-Math.PI/2);
-grassT.repeat.set(41,41);
+grassT.repeat.set(55,55);
 const ground=mesh(groundGeo,lam(0xffffff,grassT));world.add(ground);
 let groundBase=null;
 /* dirt overlay: one big canvas painted with paths and bare earth, on a copy of the ground surface */
-const DIRT_PX=1024;
+const DIRT_PX=2048;
 const dirtCv=document.createElement('canvas');dirtCv.width=dirtCv.height=DIRT_PX;
 const dirtX=dirtCv.getContext('2d');
 const dirtTex=new THREE.CanvasTexture(dirtCv);dirtTex.magFilter=THREE.LinearFilter;dirtTex.minFilter=THREE.LinearMipmapLinearFilter;

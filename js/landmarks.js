@@ -1,8 +1,12 @@
 // Landmarks on the way to Sledge: the winding dirt path, three abandoned houses, the well,
 // and Sledge's homestead (his shed of smithing and hunting supplies, campfire, firewood, hide frame).
 /* ---------- landmarks ---------- */
-const BOSS_AT=new V(4,0,-56);
-const HOME={x:7,z:-58};
+/* Sledge's homestead sits in the north-west corner. It was first built around (7,-58) facing south-east;
+   HT() turns those original spots a quarter turn and moves them to the new corner, so the layout of the yard is unchanged. */
+const HOME={x:-58.5,z:-63.6},HA=Math.PI/2;
+function HT(x,z){const dx=x-7,dz=z+58,c=Math.cos(HA),s=Math.sin(HA);return[HOME.x+dx*c+dz*s,HOME.z-dx*s+dz*c]}
+const BOSS_AT=new V(...(([x,z])=>[x,0,z])(HT(4,-56)));
+const FIRE_AT=HT(1,-61.5);
 function seeded(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LR=seeded(7);const lr=(a,b)=>a+LR()*(b-a);
 /* materials */
@@ -31,8 +35,8 @@ function sack(par,x,y,z,s){const m=mesh(flat(new THREE.IcosahedronGeometry(.35,0
 function weeds(par,x,z,n=4){for(let i=0;i<n;i++){const m=mesh(new THREE.ConeGeometry(.1,lr(.3,.6),3),weedM,x+lr(-.3,.3),.15,z+lr(-.3,.3));m.rotation.z=lr(-.3,.3);par.add(m)}}
 
 /* ---------- abandoned houses: broken, worn, weathered ---------- */
-function brokenHouse(x,z,rot,v){
-  const R=seeded(31+v*977),r=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
+function brokenHouse(x,z,rot,v,seed=0){
+  const R=seeded(31+v*977+seed*131),r=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
   const g=new THREE.Group();g.rotation.y=rot;place(g,x,z,0);
   const body=new THREE.Group();g.add(body);if(v===2){body.rotation.z=.08;body.position.x=-.1}
   const W=4.2,D=3.4,H=2.1,RH=1.3,OV=.35,miss=[.12,.2,.16][v],brk=[.2,.35,.28][v];
@@ -87,7 +91,7 @@ function brokenHouse(x,z,rot,v){
 }
 
 /* ---------- the well ---------- */
-const WELL={x:-2,z:-44,r:3.1};
+const WELL={x:55.1,z:54.9,r:3.1};
 function buildWell(){
   const g=new THREE.Group();place(g,WELL.x,WELL.z,0);g.rotation.y=.35;
   for(let L=0;L<3;L++)for(let i=0;i<11;i++){const a=(i+(L%2)*.5)/11*TAU;bx(g,.58,.32,.36,(i*7+L*3)%5===0?mossM:stoneM,Math.cos(a)*1,.16+L*.31,Math.sin(a)*1,0,-a+Math.PI/2,0)}
@@ -108,8 +112,9 @@ function buildWell(){
 }
 
 /* ---------- Sledge's shed: big enough for him, stocked for a smith and hunter living alone ---------- */
+const HIDE_OLD=[15.2,-54.5];
 function buildShed(){
-  const g=new THREE.Group();g.rotation.y=-.62;place(g,10.5,-60,0);
+  const g=new THREE.Group();g.rotation.y=-.62+HA;place(g,...HT(10.5,-60),0);
   const W=7,D=5,HF=4.3,HB=3.5,DOOR=3.2,DH=3.7;
   const roofH=z=>HB+(HF-HB)*(z+D/2)/D;
   for(let i=0;i<20;i++){const t=i/20,px=t<.5?-W/2+t*2*W:W/2-(t-.5)*2*W;bx(g,.6,.3,.5,stoneM,Math.max(-W/2,Math.min(W/2,px)),.1,i%10<5?-D/2:-D/2,0,lr(-.2,.2),0)}
@@ -173,16 +178,16 @@ function buildShed(){
    for(let i=0;i<4;i++)cy(st,.1,.12,.38,4,woodM[1],lr(-.9,.9),.1,lr(.4,.9),Math.PI/2,lr(0,3),0)}
   {const gs=new THREE.Group();gs.position.set(W/2+.9,0,D/2+.4);gs.rotation.y=.3;g.add(gs);[-1,1].forEach(s=>bx(gs,.1,.9,.1,woodM[0],s*.22,.45,0));const wh=cy(gs,.42,.42,.16,10,stoneM,0,.85,0,0,0,Math.PI/2);cy(gs,.03,.03,.7,4,ironM,0,.85,0,0,0,Math.PI/2);bx(gs,.06,.25,.06,ironM,.35,.72,0)}
   /* hide stretched on a pole frame, and a drying rack of meat */
-  {const fr=new THREE.Group();fr.rotation.y=.3;place(fr,15.2,-54.5,0);fr.rotation.x=-.15;
+  {const fr=new THREE.Group();fr.rotation.y=.3+HA;place(fr,...HT(...HIDE_OLD),0);fr.rotation.x=-.15;
    [-1,1].forEach(s=>{cy(fr,.06,.07,2.4,5,barkM,s*.9,1.1,0,0,0,s*.08)});[.25,2.1].forEach(y=>cy(fr,.05,.05,2.1,5,barkM,0,y,0,0,0,Math.PI/2));
    const hd=mesh(flat(new THREE.BoxGeometry(1.4,1.55,.05,3,3,1)),hideM,0,1.17,.02);const p=hd.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setX(i,p.getX(i)*(1-.12*Math.abs(p.getY(i)))+Math.sin(i)*.04)}hd.geometry.computeVertexNormals();fr.add(hd);
    for(let i=0;i<8;i++){const a=i/8*TAU;cy(fr,.008,.008,.4,3,ropeM,Math.cos(a)*.82,1.17+Math.sin(a)*.86,0,0,0,a)}
-   solid(15.2,-54.5,.9)}
-  {const rk=new THREE.Group();rk.rotation.y=-.2;place(rk,5.5,-63.5,0);[-1,1].forEach(s=>{cy(rk,.05,.06,1.9,5,barkM,s*1.1,.9,.25,.2,0,0);cy(rk,.05,.06,1.9,5,barkM,s*1.1,.9,-.25,-.2,0,0)});cy(rk,.04,.04,2.4,5,barkM,0,1.75,0,0,0,Math.PI/2);
+   solid(...HT(...HIDE_OLD),.9)}
+  {const rk=new THREE.Group();rk.rotation.y=-.2+HA;place(rk,...HT(5.5,-63.5),0);[-1,1].forEach(s=>{cy(rk,.05,.06,1.9,5,barkM,s*1.1,.9,.25,.2,0,0);cy(rk,.05,.06,1.9,5,barkM,s*1.1,.9,-.25,-.2,0,0)});cy(rk,.04,.04,2.4,5,barkM,0,1.75,0,0,0,Math.PI/2);
    for(let i=0;i<6;i++){const h=lr(.45,.7);bx(rk,.14,h,.06,i%2?lam(0x7a2e24):lam(0x8e4a30),-.85+i*.34,1.7-h/2,0,0,0,lr(-.1,.1))}
-   const pelt=mesh(flat(new THREE.BoxGeometry(.9,.75,.06,2,2,1)),furM,.5,1.3,.1);rk.add(pelt);solid(5.5,-63.5,1.1)}
+   const pelt=mesh(flat(new THREE.BoxGeometry(.9,.75,.06,2,2,1)),furM,.5,1.3,.1);rk.add(pelt);solid(...HT(5.5,-63.5),1.1)}
   /* campfire: ring of stones, logs, a pot on a tripod, flames */
-  const fire=new THREE.Group();place(fire,1,-61.5,0);
+  const fire=new THREE.Group();place(fire,...FIRE_AT,0);
   for(let i=0;i<9;i++){const a=i/9*TAU;bx(fire,.34,.22,.28,stoneM,Math.cos(a)*.62,.08,Math.sin(a)*.62,0,-a,0)}
   for(let i=0;i<4;i++)cy(fire,.08,.09,.8,5,barkM,0,.14,0,Math.PI/2-.2,i/4*Math.PI,0);
   bx(fire,.6,.06,.6,coalM,0,.06,0);
@@ -190,7 +195,7 @@ function buildShed(){
   [0,1,2].forEach(i=>{const a=i/3*TAU;cy(fire,.025,.025,1.7,3,woodM[0],Math.cos(a)*.42,.8,Math.sin(a)*.42,Math.sin(a)*.25,0,-Math.cos(a)*.25)});
   cy(fire,.01,.01,.4,3,ironM,0,1.35,0);const pot=cy(fire,.24,.18,.3,7,lam(0x2e2e32),0,1,0);
   bx(fire,.2,.2,.9,barkM,1.1,.12,.4,0,.6,0);bx(fire,.2,.2,.9,barkM,-.7,.12,1,0,-.8,0);
-  solid(1,-61.5,.85);
+  solid(...FIRE_AT,.85);
   /* collision: the shed footprint and the woodpile */
   for(const lx of[-2.4,0,2.4]){const[x,z]=local(g,lx,-.3);solid(x,z,2.25)}
   {const[x,z]=local(g,-W/2-.6,-D/2+1.5);solid(x,z,.9)}
@@ -215,38 +220,82 @@ function dirtStroke(pts,w,closed){
   const cols=['#5e432b','#94714a','#6b4c30','#7d6a58','#5a4632'];
   pts.forEach(p=>{for(let k=0;k<3;k++){const[px,py]=toPx(p.x+lr(-w/2,w/2),p.z+lr(-w/2,w/2));dirtX.fillStyle=cols[LR()*cols.length|0];dirtX.fillRect(px|0,py|0,1,1)}});
 }
-/* the path: zigzags between the ruins from the stone circle, rings the well, then runs to Sledge's yard */
-const PATH_IN=[[0,-8.5],[-2.5,-12.5],[-6.5,-15.5],[-7.6,-19.5],[-5.5,-23.5],[-.5,-25.8],[5.5,-26.8],[8.3,-29.8],[7,-33.6],[2,-35.6],[-3.6,-36.8],[-5.4,-39.4],[-4,-41.3],[-2,-40.9]].map(([x,z])=>new V(x,0,z));
-const wellExit=(()=>{const d=new V(BOSS_AT.x-WELL.x,0,BOSS_AT.z-WELL.z).normalize();return new V(WELL.x+d.x*WELL.r,0,WELL.z+d.z*WELL.r)})();
-const PATH_OUT=[wellExit,new V(.4,0,-49.5),new V(2.6,0,-52.2),new V(3.6,0,-54)];
+/* ---------- the paths, traced from the person's map ---------- */
 const spaced=pts=>{const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');return c.getSpacedPoints(Math.ceil(c.getLength()/.35))};
-const pathA=spaced(PATH_IN),pathB=spaced(PATH_OUT);
+const PATHS=PATH_DRAWN.map(a=>spaced(a.map(([x,z])=>new V(x,0,z))));
+/* the well sits just off the eastern path: a ring of dirt round it and a short spur to the path */
+const wellNear=(()=>{let b=null,d=1e9;for(const p of PATHS[0]){const k=Math.hypot(p.x-WELL.x,p.z-WELL.z);if(k<d){d=k;b=p}}return b})();
 const ringPts=[];for(let i=0;i<=90;i++){const a=i/90*TAU;ringPts.push(new V(WELL.x+Math.cos(a)*WELL.r,0,WELL.z+Math.sin(a)*WELL.r))}
-const PATH_PTS=pathA.concat(ringPts,pathB);
+const spur=(()=>{const d=new V(wellNear.x-WELL.x,0,wellNear.z-WELL.z).normalize();return spaced([new V(WELL.x+d.x*WELL.r,0,WELL.z+d.z*WELL.r),wellNear.clone()])})();
+const PATH_PTS=[].concat(...PATHS,ringPts,spur);
 function nearPath(x,z,d){for(let i=0;i<PATH_PTS.length;i+=2){const p=PATH_PTS[i];if(Math.abs(p.x-x)<d&&Math.abs(p.z-z)<d&&Math.hypot(p.x-x,p.z-z)<d)return true}return false}
+
+/* abandoned houses spread along the paths, set back from the edge with their doors facing it */
+const HOUSES=[];
+{const spots=[[0,.08],[0,.2],[0,.33],[0,.47],[0,.6],[0,.74],[0,.88],[1,.2],[1,.42],[1,.64],[1,.84],[2,.3],[2,.65]];
+ spots.forEach(([pi,t],i)=>{const P=PATHS[pi];for(let tries=0;tries<12;tries++){
+   const k=Math.min(P.length-2,Math.max(1,Math.round((t+tries*.012*(tries%2?1:-1))*P.length))),p=P[k],q=P[k+1];
+   let nx=-(q.z-p.z),nz=q.x-p.x;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const side=(i+tries)%2?1:-1,off=lr(4.6,5.6);
+   const x=p.x+nx*side*off,z=p.z+nz*side*off;
+   if(boundSigned(x,z)>-6||nearPath(x,z,3.9)||Math.hypot(x,z)<13||Math.hypot(x-HOME.x,z-HOME.z)<14||Math.hypot(x-WELL.x,z-WELL.z)<8||Math.hypot(x-CAVE_AT.x,z-CAVE_AT.z)<10)continue;
+   if(HOUSES.some(h=>Math.hypot(h[0]-x,h[1]-z)<9))continue;
+   HOUSES.push([x,z,Math.atan2(p.x-x,p.z-z)+lr(-.25,.25),HOUSES.length%3,HOUSES.length]);break}})}
 
 /* level spots for the homestead, the well and each house */
 clearing(HOME.x,HOME.z,10,16);clearing(WELL.x,WELL.z,4.6,8);
-const HOUSES=[[-12.3,-19.6,.55,0],[12.6,-31.2,-.45,1],[-9.6,-39.6,.25,2]];
 HOUSES.forEach(([x,z])=>clearing(x,z,3.4,6.5));
 
-dirtBlob(HOME.x-1,HOME.z,6.5,.75);dirtBlob(BOSS_AT.x,BOSS_AT.z,3.2,.7);dirtBlob(WELL.x,WELL.z,2,.6);
-dirtStroke(pathA,1.8);dirtStroke(ringPts,1.6,true);dirtStroke(pathB,1.8);
-for(let i=0;i<60;i++){const p=PATH_PTS[LR()*PATH_PTS.length|0];speckle(p.x,p.z,1.1,6)}
-const houses=HOUSES.map(([x,z,r,v])=>brokenHouse(x,z,r,v));
+dirtBlob(HOME.x+1,HOME.z+1,6.5,.75);dirtBlob(BOSS_AT.x,BOSS_AT.z,3.2,.7);dirtBlob(WELL.x,WELL.z,2,.6);
+PATHS.forEach(p=>dirtStroke(p,1.8));dirtStroke(ringPts,1.6,true);dirtStroke(spur,1.6);
+for(let i=0;i<120;i++){const p=PATH_PTS[LR()*PATH_PTS.length|0];speckle(p.x,p.z,1.1,6)}
+const houses=HOUSES.map(([x,z,r,v,s])=>brokenHouse(x,z,r,v,s));
 const WELLO=buildWell();
 const SHED=buildShed();
-dirtTex.needsUpdate=true;
 /* a few stepping stones and fallen fence posts along the way */
-[[-4.6,-13.2],[3,-27.6],[-.6,-36.9],[1.3,-51.3]].forEach(([x,z],i)=>{const s=mesh(flat(new THREE.CylinderGeometry(.32,.38,.14,6)),stoneM);place(s,x,z,.04);s.rotation.y=i})
-;[[-10,-24],[-9.3,-25.4],[9.6,-25],[10.7,-26.2],[-8.2,-34.5]].forEach(([x,z],i)=>{const f=new THREE.Group();place(f,x,z,0);f.rotation.y=i*1.3;bx(f,.14,i%2?1:.6,.14,greyM[i%3],0,i%2?.5:.3,0,0,0,i%2?.05:.25);if(i%2)bx(f,1.6,.1,.08,greyM[1],.7,.75,0,0,0,-.35)})
+for(let i=0;i<14;i++){const P=PATHS[i%3],p=P[(lr(.05,.95)*P.length)|0];const s=mesh(flat(new THREE.CylinderGeometry(.32,.38,.14,6)),stoneM);place(s,p.x+lr(-.5,.5),p.z+lr(-.5,.5),.04);s.rotation.y=i}
+for(let i=0;i<12;i++){const P=PATHS[i%3],k=(lr(.05,.95)*(P.length-1))|0,p=P[k],q=P[k+1];let nx=-(q.z-p.z),nz=q.x-p.x;const l=Math.hypot(nx,nz)||1,sd=i%2?1:-1;
+  const x=p.x+nx/l*sd*2.4,z=p.z+nz/l*sd*2.4;if(nearPath(x,z,1.6))continue;
+  const f=new THREE.Group();place(f,x,z,0);f.rotation.y=i*1.3;bx(f,.14,i%2?1:.6,.14,greyM[i%3],0,i%2?.5:.3,0,0,0,i%2?.05:.25);if(i%2)bx(f,1.6,.1,.08,greyM[1],.7,.75,0,0,0,-.35)}
 
+/* ---------- the mountains: the new field edge ---------- */
+/* grey rock painted over the ground past the line, fading in at the foot */
+{dirtX.save();const B=BOUND_PTS;
+ const poly=()=>{dirtX.beginPath();B.forEach(([x,z],i)=>{const[px,py]=toPx(x,z);i?dirtX.lineTo(px,py):dirtX.moveTo(px,py)});dirtX.closePath()};
+ dirtX.lineJoin='round';[[10,.18],[6,.3],[3,.45]].forEach(([w,a])=>{poly();dirtX.strokeStyle=`rgba(112,104,98,${a})`;dirtX.lineWidth=w*PXU;dirtX.stroke()});
+ poly();dirtX.rect(0,0,DIRT_PX,DIRT_PX);dirtX.fillStyle='rgba(116,108,100,.92)';dirtX.fill('evenodd');dirtX.restore();
+ for(let i=0;i<4000;i++){const x=lr(-GSIZE/2,GSIZE/2),z=lr(-GSIZE/2,GSIZE/2);if(boundSigned(x,z)<1)continue;const[px,py]=toPx(x,z);dirtX.fillStyle=['#5f5852','#8a827a','#4e4844','#9a938a'][i%4];dirtX.fillRect(px|0,py|0,2,2)}}
+/* the ground itself climbs past the line (mountainH in terrain.js); no peaks on top, by the person's choice */
+const peakM=[lam(0x9a9088,stoneT),lam(0x847a74,stoneT),lam(0xa89c8e,stoneT)];
+const boulderG=flat(new THREE.IcosahedronGeometry(1,0));
+
+/* ---------- the cave mouth in the south-west, guarded by G-07 until Sledge falls ---------- */
+const CAVE_IN=(()=>{const p=PATH_DRAWN[0],d=new V(p[3][0]-p[0][0],0,p[3][1]-p[0][1]);if(boundSigned(CAVE_AT.x+d.x*.5,CAVE_AT.z+d.z*.5)>0)d.negate();return d.normalize()})();
+const CAVE_SIDE=new V(CAVE_IN.z,0,-CAVE_IN.x);
+const CAVEO=(()=>{const g=new THREE.Group();g.rotation.y=Math.atan2(CAVE_IN.x,CAVE_IN.z);place(g,CAVE_AT.x-CAVE_IN.x*1.6,CAVE_AT.z-CAVE_IN.z*1.6,0);
+  const rockM=peakM[1],darkM=basic(0x07060a);
+  /* the dark way in */
+  bx(g,3.2,3.1,3.6,darkM,0,1.5,-1.9);
+  const hole=mesh(new THREE.CircleGeometry(1.7,10,0,Math.PI),darkM,0,2.9,.02);g.add(hole);
+  /* rocks framing the arch, then big masses tying it into the mountain */
+  for(let i=0;i<9;i++){const a=i/8*Math.PI,k=lr(.8,1.15);const r=mesh(boulderG,peakM[i%3],Math.cos(a)*2.3,.3+Math.sin(a)*3.2,lr(-.2,.3));r.scale.set(k*.9,k*.8,k*.9);r.rotation.set(lr(0,3),lr(0,3),0);g.add(r)}
+  [[-4.2,2.2,-1,3.2,3,2.6],[4.2,2,-1,3.2,2.8,2.6],[0,5.4,-1.6,4.4,2.6,3],[-6.5,3.4,-3,3.4,4.4,3],[6.5,3.6,-3,3.4,4.6,3],[0,7.6,-4.5,6,3.4,4]].forEach(([x,y,z,a,b,c],i)=>{const r=mesh(boulderG,peakM[i%3],x,y,z);r.scale.set(a,b,c);r.rotation.y=i;g.add(r)});
+  /* little stalactites over the opening */
+  for(let i=0;i<5;i++){const s=mesh(flat(new THREE.ConeGeometry(.14,lr(.4,.8),4)),rockM,-1+i*.5,2.75,.1);s.rotation.x=Math.PI;g.add(s)}
+  /* two torches on stakes */
+  const flames=[];[-1,1].forEach(s=>{cy(g,.06,.07,1.7,5,barkM,s*2.1,.85,1.2);cy(g,.12,.09,.22,6,ironM,s*2.1,1.75,1.2);const f=mesh(flat(new THREE.ConeGeometry(.12,.42,4)),flameM,s*2.1,2.05,1.2);g.add(f);flames.push(f)});
+  /* keep the player out of the rocks on either side of the mouth */
+  [[-3.4,.4,1.5],[3.4,.4,1.5],[-5.8,-1,2.2],[5.8,-1,2.2]].forEach(([lx,lz,r])=>{const[x,z]=local(g,lx,lz);solid(x,z,r)});
+  return {g,flames};
+})();
+dirtBlob(CAVE_AT.x+CAVE_IN.x*1.5,CAVE_AT.z+CAVE_IN.z*1.5,2.6,.55);
+dirtTex.needsUpdate=true;
 /* idle life: flickering fire and forge, chimney smoke, the well bucket sways */
 function landmarkStep(t,dt){
   SHED.flames.forEach((f,i)=>{const k=.75+.35*Math.sin(t*(9+i*1.7)+i*2);f.scale.set(1,k,1);f.position.y=.3+k*.18;f.rotation.y=t*2+i});
   SHED.flames[0].material.opacity=.7+Math.sin(t*13)*.15;
   coalM.color.setHSL(.08,1,.55+Math.sin(t*5)*.06);
+  CAVEO.flames.forEach((f,i)=>{const k=.8+.3*Math.sin(t*(11+i*2.3)+i);f.scale.set(1,k,1)});
   WELLO.bucket.rotation.z=Math.sin(t*1.3)*.05;WELLO.bucket.rotation.x=Math.sin(t*.9)*.04;
   if(Math.random()<dt*3){const[x,z]=SHED.forge;const y=hNow(x,z)-REF+5.2;puff(new V(x,y,z),0x9a948c,{n:1,spd:.15,up:.9,life:2.2,size:.32})}
-  if(Math.random()<dt*5){const y=hNow(1,-61.5)-REF+.9;puff(new V(1+rnd(-.1,.1),y,-61.5),Math.random()<.5?0xffb347:0x8a8480,{n:1,spd:.12,up:1.2,life:1.1,size:.14})}
+  if(Math.random()<dt*5){const y=hNow(...FIRE_AT)-REF+.9;puff(new V(FIRE_AT[0]+rnd(-.1,.1),y,FIRE_AT[1]),Math.random()<.5?0xffb347:0x8a8480,{n:1,spd:.12,up:1.2,life:1.1,size:.14})}
 }

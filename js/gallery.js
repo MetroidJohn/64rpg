@@ -36,7 +36,7 @@ const GAL={on:false,scene:new THREE.Scene(),figs:[],pos:new V(0,0,13),face:Math.
   const tl=new THREE.PointLight(0xffb060,.8,30);tl.position.set(0,4,-D+2);S.add(tl);
 }
 function galToggle(){
-  if(!GAL.on&&(B.state!=='field'||P.choosing)){toast('Finish the battle first');return}
+  if(!GAL.on&&(B.state!=='field'||P.choosing||CAVE.on)){toast('Finish the battle first');return}
   GAL.on=!GAL.on;
   if(GAL.on){GAL.scene.add(wiz);GAL.pos.set(0,0,13);GAL.face=Math.PI;cam.yaw=0}else scene.add(wiz);
   for(const k in keys)keys[k]=false;
