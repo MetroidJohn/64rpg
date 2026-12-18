@@ -55,7 +55,7 @@ function victory(){
 }
 function defeat(){
   B.state='over';banner('');toast('You collapsed…<small>You wake up back at the stone circle</small>');sfx('fizz');
-  later(2.2,()=>wipe(()=>{endBattle();P.pos.set(0,0,3);P.hp=P.max;P.mana=P.mmax}));
+  later(2.2,()=>wipe(()=>{endBattle();if(CAVE.on)leaveCaveState();P.pos.set(0,0,3);P.hp=P.max;P.mana=P.mmax}));
 }
 function endBattle(){
   clearGolems();ringObj.visible=false;$('#endb').style.display='none';banner('');

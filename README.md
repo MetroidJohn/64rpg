@@ -39,7 +39,8 @@ js/battle.js          encounters, turns, dodging, Moth and Fangcat attacks
 js/sledge-attacks.js  Sledge's turn and attacks
 js/progression.js     levels, EXP, level-up rewards, save, victory, defeat
 js/npcs.js            84 town NPC models (NPC.list)
-js/cave.js            G-07 guarding the cave until Sledge is beaten, and the cave maze zone
+js/cave.js            G-07 guarding the cave until Sledge is beaten, and the cave maze (built in the main scene at x+1000)
+js/cave-creatures.js  Cave Bat, Burrow Mole, Goblin: models, idles, attacks (cave encounters only)
 js/main.js            main loop (runs last)
 docs/spell-list.md    every 3 and 4 element spell
 ```

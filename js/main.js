@@ -21,7 +21,7 @@ function step(dt){
     if(stick.id!==null)cam.yaw=angLerp(cam.yaw,P.face+Math.PI,dt*1.2)}
   collide(P.pos,.45);
   for(const g of alive()){const d=P.pos.clone().sub(g.pos).setY(0),m=g.r+.5;if(d.length()<m){d.setLength(m);P.pos.copy(g.pos).add(d)}}
-  clampBound(P.pos,.9);
+  if(CAVE.on)caveCollide(P.pos,.45);else clampBound(P.pos,.9);
   if(B.state==='player'||(B.state==='enemy'&&B.dodge)){const d=P.pos.clone().sub(B.ring).setY(0);if(d.length()>B.R){d.setLength(B.R);P.pos.copy(B.ring).add(d)}}
   if(B.state==='field'){P.mana=Math.min(P.mmax,P.mana+dt*13);P.hp=Math.min(P.max,P.hp+dt*2);if(moving&&!P.choosing){B.walked+=P.spd*dt;if(!P.bossDown&&P.pos.distanceTo(BOSS_AT)<AGGRO+.3)startBoss();else if(B.walked>B.next&&P.pos.distanceTo(BOSS_AT)>AGGRO+3)startBattle()}}
   if(B.state==='resolve'){B.t+=dt;if(B.t>3.2||(B.t>1.1&&!projs.length&&!timers.length))enemyPhase()}
@@ -72,7 +72,7 @@ function step(dt){
     if(g.moveT>0){g.moveT=Math.max(0,g.moveT-dt);g.pos.lerpVectors(g.from,g.to,1-g.moveT/g.moveD);const d=g.to.clone().sub(g.from);if(d.lengthSq()>.01&&!g.T.ranged)g.face=angLerp(g.face,Math.atan2(d.x,d.z),Math.min(1,dt*12));g.walking=true}
     if(g.T.ranged||!g.walking){const d=(B.dz&&g.mode?B.dz.c:P.pos).clone().sub(g.pos);g.face=angLerp(g.face,Math.atan2(d.x,d.z),Math.min(1,dt*5))}
     g.kb.set(0,0,0);
-    collide(g.pos,g.r);clampBound(g.pos,g.r+.3);
+    collide(g.pos,g.r);if(CAVE.on)caveCollide(g.pos,Math.min(g.r,.9));else clampBound(g.pos,g.r+.3);
     g.o.position.copy(g.pos);g.o.position.y+=gY(g.pos.x,g.pos.z);g.o.rotation.y=g.face;
     g.T.anim(g,dt);
     if(g.stun>0)g.rig.rotation.z=Math.sin(g.t*30)*.06;
@@ -108,6 +108,6 @@ function step(dt){
   $('#manab').style.width=P.mana/P.mmax*100+'%';$('#mpt').textContent=Math.floor(P.mana);$('#hpb').style.width=P.hp/P.max*100+'%';$('#hpt').textContent=Math.ceil(P.hp);
   if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.remove('on');
 }
-function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(GAL.on){galStep(dt);renderer.render(GAL.scene,camera)}else if(CAVE.on){caveStep(dt);renderer.render(CAVE.scene,camera)}else{step(dt);renderer.render(scene,camera)}}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(GAL.on){galStep(dt);renderer.render(GAL.scene,camera)}else{step(dt);renderer.render(scene,camera)}}
 hud();loop();
 window.__game={CAVE,enterCave,exitCave,GUARD,forceBoss:k=>{G_FORCE=k},forceOrc:k=>{ORC_FORCE=k},SL,BOSS,bossTurn,startBoss,BOSS_AT,TYPES,B,SPELLS,mixKey,gainXP,pickReward,swingStaff,B,startBattle,endPlayerTurn,alive,P,golems,cast,load,known,CAST};
