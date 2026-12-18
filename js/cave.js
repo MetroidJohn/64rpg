@@ -1,7 +1,7 @@
 // The cave in the south-west mountains, and G-07, the guard at its mouth.
 // Overworld: G-07 (the bald, scarred guard with the eyepatch and mace) blocks the mouth until Sledge is beaten
 // (P.bossDown), then steps aside. Walking into the mouth after that loads the cave zone.
-// Cave zone: its own scene (like the NPC room). A fixed maze: one easy winding way from the entrance to a crystal
+// Cave zone: its own scene (like the NPC room). A fixed maze: one easy winding way from the entrance to a
 // chamber at the far end, with lots of tiny dead ends (one or two rooms long) branching off it. Walk back into the
 // light at the entrance to leave. No battles in here yet.
 
@@ -61,7 +61,7 @@ const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:
   main.forEach(c=>{if(par[c]>=0&&main.has(par[c]))link.set(c,par[c])});
   keep.forEach(c=>{const x=c%RW,y=c/RW|0,[tx,ty]=room(x,y);solid[ty][tx]=0;const p=link.has(c)?link.get(c):-1;
     if(p>=0){const [ux,uy]=room(p%RW,p/RW|0);solid[(ty+uy)/2][(tx+ux)/2]=0}});
-  /* the entrance passage below the start room, and the crystal chamber above the goal room */
+  /* the entrance passage below the start room, and the chamber above the goal room */
   const [ex,ey]=room(sx,sy);solid[ey+1][ex]=0;solid[ey+2][ex]=0;CAVE.exitRow=ey+2;
   const [cx,cy0]=room(gx,gy);solid[cy0-1][cx]=0;for(let y=1;y<OY;y++)for(let x=cx-3;x<=cx+3;x++)solid[y][x]=0;CAVE.chamberRow=OY-1;
   CAVE.solid=solid;CAVE.TW=TW;CAVE.TH=TH;
@@ -77,18 +77,10 @@ const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:
     let edge=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(open(x+dx,y+dy))edge=true;if(!edge)continue;
     const h=2.6+R()*.7,m=mesh(wallG,wallM[(x*3+y)%3],wx(x),h/2,wz(y));m.scale.set(TS,h,TS);S.add(m);
     for(let i=0;i<2;i++){const r=mesh(rockG,wallM[(x+y+i)%3],wx(x)+(R()-.5)*TS*.7,h+(R()-.3)*.4,wz(y)+(R()-.5)*TS*.7);r.scale.set(.8+R()*.8,.5+R()*.6,.8+R()*.8);r.rotation.y=R()*3;S.add(r)}}
-  /* crystals on the walls of open tiles, stalagmites in corners */
-  const glowM=[0x7ad0ff,0xb07aff,0x7affc8].map(c=>basic(c)),halo=c=>basic(c,{transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false});
-  const crystal=(x,z,k,c)=>{const g=new THREE.Group();g.position.set(x,0,z);S.add(g);
-    for(let i=0;i<4;i++){const s=mesh(flat(new THREE.ConeGeometry(.16*k,(.7+R()*.7)*k,4)),glowM[c],(R()-.5)*.4*k,.3*k,(R()-.5)*.4*k);s.rotation.set((R()-.5)*.8,R()*3,(R()-.5)*.8);g.add(s)}
-    const h=mesh(new THREE.SphereGeometry(.55*k,8,6),halo([0x7ad0ff,0xb07aff,0x7affc8][c]),0,.35*k,0);g.add(h);return g};
+  /* stalagmites by the walls (no crystals, by the person's choice) */
   for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){if(solid[y][x])continue;
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(open(x+dx,y+dy))return;const r=R();
-      if(r<.07)crystal(wx(x)+dx*TS*.42,wz(y)+dy*TS*.42,.8+R()*.5,ri(3));
-      else if(r<.2){const s=mesh(flat(new THREE.ConeGeometry(.22+R()*.2,.6+R()*1.1,5)),wallM[ri(3)],wx(x)+dx*TS*.4+(R()-.5)*1.5*Math.abs(dy),.35,wz(y)+dy*TS*.4+(R()-.5)*1.5*Math.abs(dx));S.add(s)}})}
-  /* the chamber at the end: a big crystal cluster with its own light */
-  const cc=new V(wx(cx),0,wz(2));crystal(cc.x,cc.z,2.6,0);crystal(cc.x-2.2,cc.z+.8,1.5,1);crystal(cc.x+2.3,cc.z+.6,1.6,2);
-  const cl=new THREE.PointLight(0x7ad0ff,1.4,18);cl.position.set(cc.x,2.5,cc.z);S.add(cl);
+      if(r<.2){const s=mesh(flat(new THREE.ConeGeometry(.22+R()*.2,.6+R()*1.1,5)),wallM[ri(3)],wx(x)+dx*TS*.4+(R()-.5)*1.5*Math.abs(dy),.35,wz(y)+dy*TS*.4+(R()-.5)*1.5*Math.abs(dx));S.add(s)}})}
   /* daylight spilling in at the entrance */
   const sun=mesh(new THREE.PlaneGeometry(TS,4),basic(0xdfe8ff,{transparent:true,opacity:.85}),wx(ex),2,wz(CAVE.exitRow)+TS*.3);S.add(sun);
   const shaft=mesh(new THREE.CylinderGeometry(1.2,2.2,4,6,1,true),basic(0xdfe8ff,{transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),wx(ex),2,wz(CAVE.exitRow));S.add(shaft);
@@ -125,7 +117,7 @@ function caveStep(dt){
   caveCollide(CAVE.pos,.45);
   const [,ty]=caveTile(CAVE.pos.x,CAVE.pos.z);
   if(ty>=CAVE.exitRow)exitCave();
-  if(ty<=CAVE.chamberRow&&!CAVE.found){CAVE.found=true;toast('The crystal chamber<small>The deepest part of the cave</small>')}
+  if(ty<=CAVE.chamberRow&&!CAVE.found){CAVE.found=true;toast('The deepest chamber<small>The end of the cave, for now</small>')}
   const sw=moving?Math.sin(CAVE.walk):0;
   wiz.position.copy(CAVE.pos);wiz.position.y=moving?Math.abs(Math.cos(CAVE.walk))*.08:Math.sin(t*2)*.015;wiz.rotation.y=CAVE.face;
   armL.rotation.x=sw*.6;armR.rotation.x=-sw*.5;cape.rotation.x=moving?.16+Math.abs(sw)*.06:.03;
