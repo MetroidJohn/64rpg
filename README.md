@@ -21,8 +21,9 @@ css/style.css         HUD and menu styles
 js/util.js            tiny helpers ($, V, rnd, TAU)
 js/spellbook.js       elements, the 69 spell recipes, names and costs
 js/renderer.js        N64 look: low internal resolution, lights, textures, material helpers
-js/terrain.js         rolling ground (noise heights), dirt overlay, flattening under battles, world group
-js/landmarks.js       dirt path, abandoned houses, the well, Sledge's homestead and shed
+js/layout.js          the map traced from the person's drawing: mountain line, paths, cave spot, boundSigned/clampBound
+js/terrain.js         rolling ground (noise heights, mountains past the line), dirt overlay, flattening under battles, world group
+js/landmarks.js       dirt paths, abandoned houses along them, the well, Sledge's homestead and shed, mountain peaks, cave mouth
 js/world.js           the overworld field: trees, rocks, standing stones, collision
 js/wizard.js          the player wizard model and player state (P)
 js/creatures.js       Dustwing Moth and Fangcat: models and idle animations
@@ -37,6 +38,8 @@ js/audio.js           tiny synth for sound effects
 js/battle.js          encounters, turns, dodging, Moth and Fangcat attacks
 js/sledge-attacks.js  Sledge's turn and attacks
 js/progression.js     levels, EXP, level-up rewards, save, victory, defeat
+js/npcs.js            84 town NPC models (NPC.list)
+js/cave.js            G-07 guarding the cave until Sledge is beaten, and the cave maze zone
 js/main.js            main loop (runs last)
 docs/spell-list.md    every 3 and 4 element spell
 ```
