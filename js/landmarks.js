@@ -264,24 +264,9 @@ for(let i=0;i<12;i++){const P=PATHS[i%3],k=(lr(.05,.95)*(P.length-1))|0,p=P[k],q
  dirtX.lineJoin='round';[[10,.18],[6,.3],[3,.45]].forEach(([w,a])=>{poly();dirtX.strokeStyle=`rgba(112,104,98,${a})`;dirtX.lineWidth=w*PXU;dirtX.stroke()});
  poly();dirtX.rect(0,0,DIRT_PX,DIRT_PX);dirtX.fillStyle='rgba(116,108,100,.92)';dirtX.fill('evenodd');dirtX.restore();
  for(let i=0;i<4000;i++){const x=lr(-GSIZE/2,GSIZE/2),z=lr(-GSIZE/2,GSIZE/2);if(boundSigned(x,z)<1)continue;const[px,py]=toPx(x,z);dirtX.fillStyle=['#5f5852','#8a827a','#4e4844','#9a938a'][i%4];dirtX.fillRect(px|0,py|0,2,2)}}
-const peakG=flat(new THREE.ConeGeometry(1,1,5,1)),capG=flat(new THREE.ConeGeometry(1,1,5,1));
-const peakM=[lam(0x9a9088,stoneT),lam(0x847a74,stoneT),lam(0xa89c8e,stoneT)],snowM=lam(0xeef0ff);
-/* the peaks skip the fog so they stand around the whole valley like distant walls; the ground at their feet still fades into the mist */
-const farM=[lam(0x7a7088,stoneT),lam(0x6a6278,stoneT),lam(0x857a8e,stoneT)],farSnow=lam(0xdcdcf4);[...farM,farSnow].forEach(m=>m.fog=false);
+/* the ground itself climbs past the line (mountainH in terrain.js); no peaks on top, by the person's choice */
+const peakM=[lam(0x9a9088,stoneT),lam(0x847a74,stoneT),lam(0xa89c8e,stoneT)];
 const boulderG=flat(new THREE.IcosahedronGeometry(1,0));
-const MOUNTAINS=new THREE.Group();world.add(MOUNTAINS);
-{const B=BOUND_PTS,n=B.length;let carry=0;
- for(let i=0;i<n;i++){const a=B[i],b=B[(i+1)%n],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  for(let t=carry;t<len;t+=4.2){const u=t/len,x=a[0]+(b[0]-a[0])*u,z=a[1]+(b[1]-a[1])*u;
-   let nx=(b[1]-a[1])/len,nz=-(b[0]-a[0])/len;if(boundSigned(x+nx*3,z+nz*3)<0){nx=-nx;nz=-nz}
-   if(Math.hypot(x-CAVE_AT.x,z-CAVE_AT.z)<6.5)continue;
-   [[lr(5,8),lr(4,6),lr(8,13)],[lr(12,18),lr(6,9),lr(13,20)],[lr(20,27),lr(7,10),lr(16,24)]].forEach(([off,r,h],row)=>{
-     const px=x+nx*off+lr(-1.5,1.5),pz=z+nz*off+lr(-1.5,1.5);if(boundSigned(px,pz)<off*.6)return;
-     const g=new THREE.Group();const m=mesh(peakG,farM[(i+row)%3],0,h/2-.5,0);m.scale.set(r,h,r);g.add(m);
-     if(h>12){const c=mesh(capG,farSnow,0,h*.86-.5,0);c.scale.set(r*.3,h*.3,r*.3);g.add(c)}
-     g.rotation.y=lr(0,TAU);place(g,px,pz,-.6,MOUNTAINS)});
-   if(LR()<.6){const k=lr(.7,1.5),bx2=x+nx*lr(.6,2)+lr(-1,1),bz2=z+nz*lr(.6,2)+lr(-1,1);const r=mesh(boulderG,peakM[i%3]);r.scale.set(k*1.3,k*.8,k);r.rotation.y=lr(0,3);place(r,bx2,bz2,.2*k,MOUNTAINS)}}
-  carry=(carry-len)%4.2;if(carry<0)carry+=4.2}}
 
 /* ---------- the cave mouth in the south-west, guarded by G-07 until Sledge falls ---------- */
 const CAVE_IN=(()=>{const p=PATH_DRAWN[0],d=new V(p[3][0]-p[0][0],0,p[3][1]-p[0][1]);if(boundSigned(CAVE_AT.x+d.x*.5,CAVE_AT.z+d.z*.5)>0)d.negate();return d.normalize()})();
