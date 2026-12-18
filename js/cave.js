@@ -1,9 +1,11 @@
 // The cave in the south-west mountains, and G-07, the guard at its mouth.
 // Overworld: G-07 (the bald, scarred guard with the eyepatch and mace) blocks the mouth until Sledge is beaten
 // (P.bossDown), then steps aside. Walking into the mouth after that loads the cave zone.
-// Cave zone: its own scene (like the NPC room). A fixed maze: one easy winding way from the entrance to a
-// chamber at the far end, with lots of tiny dead ends (one or two rooms long) branching off it. Walk back into the
-// light at the entrance to leave. No battles in here yet.
+// Cave zone: built in the main scene far east of the field (x = CAVE.CX), so battles, spells and creatures work
+// there exactly as outside. Entering swaps the lights and fog for the dark; leaving swaps them back.
+// A fixed maze: one easy winding way from the entrance to a chamber at the far end, with lots of tiny dead ends
+// (one or two rooms long) branching off it. Walk back into the light at the entrance to leave.
+// Cave encounters: Cave Bat, Burrow Mole, Goblin (js/cave-creatures.js).
 
 /* ---------- G-07 at the cave mouth ---------- */
 const GUARD=(()=>{
@@ -15,6 +17,7 @@ const GUARD=(()=>{
 })();
 function guardSay(h){toast('<b>G-07:</b> '+h)}
 function caveGuardStep(t,dt){
+  if(CAVE.on)caveFrame();
   const G=GUARD;
   if(P.bossDown&&G.state==='block'&&!G.p.root.userData.seen){G.state='aside';G.pos.copy(G.aside)} // already beaten on load
   G.p.root.userData.seen=true;
@@ -34,12 +37,10 @@ function caveGuardStep(t,dt){
 }
 
 /* ---------- the cave zone ---------- */
-const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:4,seen:false,busy:false};
+const CAVE={on:false,CX:1000,TS:4,seen:false,busy:false,root:new THREE.Group()};
 {
-  const S=CAVE.scene,BG=0x050408;
-  S.background=new THREE.Color(BG);S.fog=new THREE.Fog(BG,7,24);
-  S.add(new THREE.HemisphereLight(0x9a8ab8,0x2a2030,.85));
-  const lamp=new THREE.PointLight(0xffd9a0,1.15,13);S.add(lamp);CAVE.lamp=lamp;
+  const S=CAVE.root;S.position.x=CAVE.CX;scene.add(S);
+  const lamp=new THREE.PointLight(0xffd9a0,0,13);scene.add(lamp);CAVE.lamp=lamp;
   /* maze on a grid of rooms (RW x RH); tiles are rooms, the walls between them, and a chamber on top */
   const R=seeded(12),ri=n=>R()*n|0;
   const RW=9,RH=9,OY=5,TW=RW*2+1,TH=OY+RH*2+3,TS=CAVE.TS;
@@ -66,7 +67,7 @@ const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:
   const [cx,cy0]=room(gx,gy);solid[cy0-1][cx]=0;for(let y=1;y<OY;y++)for(let x=cx-3;x<=cx+3;x++)solid[y][x]=0;CAVE.chamberRow=OY-1;
   CAVE.solid=solid;CAVE.TW=TW;CAVE.TH=TH;
   const wx=tx=>(tx-TW/2+.5)*TS,wz=ty=>(ty-TH/2+.5)*TS;CAVE.wx=wx;CAVE.wz=wz;
-  CAVE.start=new V(wx(ex),0,wz(ey+1));
+  CAVE.start=new V(wx(ex)+CAVE.CX,0,wz(ey+1));
   /* floor and walls */
   const floorT=stoneT.clone();floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping;floorT.repeat.set(TW*1.5,TH*1.5);floorT.needsUpdate=true;
   S.add(mesh(new THREE.PlaneGeometry(TW*TS,TH*TS).rotateX(-Math.PI/2),lam(0x857a8c,floorT)));
@@ -75,7 +76,7 @@ const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:
   const open=(x,y)=>x>=0&&y>=0&&x<TW&&y<TH&&!solid[y][x];
   for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){if(!solid[y][x])continue;
     let edge=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(open(x+dx,y+dy))edge=true;if(!edge)continue;
-    const h=2.6+R()*.7,m=mesh(wallG,wallM[(x*3+y)%3],wx(x),h/2,wz(y));m.scale.set(TS,h,TS);S.add(m);
+    const h=1.5+R()*.5,m=mesh(wallG,wallM[(x*3+y)%3],wx(x),h/2,wz(y));m.scale.set(TS,h,TS);S.add(m);
     for(let i=0;i<2;i++){const r=mesh(rockG,wallM[(x+y+i)%3],wx(x)+(R()-.5)*TS*.7,h+(R()-.3)*.4,wz(y)+(R()-.5)*TS*.7);r.scale.set(.8+R()*.8,.5+R()*.6,.8+R()*.8);r.rotation.y=R()*3;S.add(r)}}
   /* stalagmites by the walls (no crystals, by the person's choice) */
   for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){if(solid[y][x])continue;
@@ -86,44 +87,49 @@ const CAVE={on:false,scene:new THREE.Scene(),pos:new V(),face:Math.PI,walk:0,TS:
   const shaft=mesh(new THREE.CylinderGeometry(1.2,2.2,4,6,1,true),basic(0xdfe8ff,{transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),wx(ex),2,wz(CAVE.exitRow));S.add(shaft);
   const dl=new THREE.PointLight(0xbfd0ff,.9,11);dl.position.set(wx(ex),2.5,wz(CAVE.exitRow));S.add(dl);
 }
-function caveTile(x,z){return[Math.floor(x/CAVE.TS+CAVE.TW/2),Math.floor(z/CAVE.TS+CAVE.TH/2)]}
-function caveCollide(p,r){const [tx,ty]=caveTile(p.x,p.z),T=CAVE.TS;
-  for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){const s=y<0||x<0||y>=CAVE.TH||x>=CAVE.TW||CAVE.solid[y][x];if(!s)continue;
-    const x0=CAVE.wx(x)-T/2,z0=CAVE.wz(y)-T/2,qx=Math.max(x0,Math.min(x0+T,p.x)),qz=Math.max(z0,Math.min(z0+T,p.z));
+/* tiles: x,z are world positions (the cave sits at x+CAVE.CX) */
+function caveTile(x,z){return[Math.floor((x-CAVE.CX)/CAVE.TS+CAVE.TW/2),Math.floor(z/CAVE.TS+CAVE.TH/2)]}
+const caveSolid=(x,y)=>y<0||x<0||y>=CAVE.TH||x>=CAVE.TW||CAVE.solid[y][x]||(y>=CAVE.exitRow&&B.state!=='field'); // no stepping out mid-battle
+function caveCollide(p,r){const T=CAVE.TS;let [tx,ty]=caveTile(p.x,p.z);
+  /* centre ended up inside rock: pop out through the nearest open side */
+  if(caveSolid(tx,ty)){let best=null,bd=1e9;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(caveSolid(tx+dx,ty+dy))return;
+      const cx=CAVE.wx(tx)+CAVE.CX+dx*T/2,cz=CAVE.wz(ty)+dy*T/2,d=Math.abs(dx?p.x-cx:p.z-cz);if(d<bd){bd=d;best=[dx,dy,cx,cz]}});
+    if(best){if(best[0])p.x=best[2]+best[0]*r;else p.z=best[3]+best[1]*r;[tx,ty]=caveTile(p.x,p.z)}}
+  for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){if(!caveSolid(x,y))continue;
+    const x0=CAVE.wx(x)+CAVE.CX-T/2,z0=CAVE.wz(y)-T/2,qx=Math.max(x0,Math.min(x0+T,p.x)),qz=Math.max(z0,Math.min(z0+T,p.z));
     const dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz);if(d<r&&d>1e-5){p.x=qx+dx/d*r;p.z=qz+dz/d*r}}}
+/* where creatures appear in a cave battle: open tiles 1-3 steps from the player, nearest to where they'd normally stand */
+function caveSpawn(pos,i){if(i===0)CAVE.used=new Set();const [px,py]=caveTile(P.pos.x,P.pos.z),seen=new Map([[px+','+py,0]]),q=[[px,py]],c=[];
+  while(q.length){const [x,y]=q.shift(),d=seen.get(x+','+y);if(d>=1&&!CAVE.used.has(x+','+y))c.push([x,y,d]);if(d>=3)continue;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const k=(x+dx)+','+(y+dy);if(!caveSolid(x+dx,y+dy)&&!seen.has(k)){seen.set(k,d+1);q.push([x+dx,y+dy])}})}
+  if(!c.length)return;
+  const w=([x,y,d])=>Math.hypot(CAVE.wx(x)+CAVE.CX-pos.x,CAVE.wz(y)-pos.z)+(d<2?3:0);
+  c.sort((a,b)=>w(a)-w(b));const t=c[0];CAVE.used.add(t[0]+','+t[1]);
+  pos.set(CAVE.wx(t[0])+CAVE.CX+rnd(-.6,.6),0,CAVE.wz(t[1])+rnd(-.6,.6))}
+/* the dark: swap the field's sky, fog and lights for the cave's, and back */
+const caveEnv=(()=>{const hemi=scene.children.find(o=>o.isHemisphereLight),dirs=scene.children.filter(o=>o.isDirectionalLight);
+  const field={bg:scene.background.clone(),fc:scene.fog.color.clone(),near:scene.fog.near,far:scene.fog.far,hi:hemi.intensity,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),di:dirs.map(d=>d.intensity)};
+  return on=>{if(on){scene.background.setHex(0x050408);scene.fog.color.setHex(0x050408);scene.fog.near=7;scene.fog.far=24;hemi.color.setHex(0x9a8ab8);hemi.groundColor.setHex(0x2a2030);hemi.intensity=.85;dirs.forEach(d=>d.intensity=0);CAVE.lamp.intensity=1.15}
+    else{scene.background.copy(field.bg);scene.fog.color.copy(field.fc);scene.fog.near=field.near;scene.fog.far=field.far;hemi.color.copy(field.hc);hemi.groundColor.copy(field.hg);hemi.intensity=field.hi;dirs.forEach((d,i)=>d.intensity=field.di[i]);CAVE.lamp.intensity=0}}})();
 function enterCave(){
   if(CAVE.on||CAVE.busy||B.state!=='field')return;CAVE.busy=true;
-  wipe(()=>{CAVE.on=true;CAVE.busy=false;CAVE.scene.add(wiz);CAVE.pos.copy(CAVE.start);CAVE.face=Math.PI;cam.yaw=0;CAVE.pitch=cam.pitch;
+  wipe(()=>{CAVE.on=true;CAVE.busy=false;caveEnv(true);P.pos.copy(CAVE.start);P.face=Math.PI;cam.yaw=0;CAVE.pitch=cam.pitch;B.walked=0;B.next=rnd(18,34);
     for(const k in keys)keys[k]=false;
     toast(CAVE.seen?'The cave':'The cave<small>Find the way through. Walk back into the light to leave.</small>');CAVE.seen=true;canvas.focus()});
 }
+function leaveCaveState(){CAVE.on=false;caveEnv(false);if(CAVE.pitch!=null)cam.pitch=CAVE.pitch}
 function exitCave(){
   if(!CAVE.on||CAVE.busy)return;CAVE.busy=true;
-  wipe(()=>{CAVE.on=false;CAVE.busy=false;scene.add(wiz);
+  wipe(()=>{leaveCaveState();CAVE.busy=false;
     P.pos.set(CAVE_AT.x+CAVE_IN.x*3.4,0,CAVE_AT.z+CAVE_IN.z*3.4);P.face=Math.atan2(CAVE_IN.x,CAVE_IN.z);cam.yaw=P.face+Math.PI;
-    if(CAVE.pitch!=null)cam.pitch=CAVE.pitch;B.walked=0;for(const k in keys)keys[k]=false});
+    B.walked=0;for(const k in keys)keys[k]=false});
 }
-function caveStep(dt){
-  const t=clock.elapsedTime;
-  if(keys.KeyQ)cam.yaw+=dt*2.2;if(keys.KeyE)cam.yaw-=dt*2.2;
-  cam.pitch=Math.max(cam.pitch,.85); // look down into the corridors so the walls don't hide the wizard
-  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x;
-  let iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y;
-  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
-  const mv=new V(-Math.sin(cam.yaw),0,-Math.cos(cam.yaw)).multiplyScalar(iz).addScaledVector(new V(Math.cos(cam.yaw),0,-Math.sin(cam.yaw)),ix);
-  const moving=mv.lengthSq()>.01&&!CAVE.busy;
-  if(moving){CAVE.pos.addScaledVector(mv,P.spd*dt);CAVE.face=angLerp(CAVE.face,Math.atan2(mv.x,mv.z),Math.min(1,dt*12));CAVE.walk+=dt*9*Math.min(1,mv.length());
-    if(stick.id!==null)cam.yaw=angLerp(cam.yaw,CAVE.face+Math.PI,dt*1.2)}
-  caveCollide(CAVE.pos,.45);
-  const [,ty]=caveTile(CAVE.pos.x,CAVE.pos.z);
+/* runs every frame from the main loop while in the cave */
+function caveFrame(){
+  cam.pitch=Math.max(cam.pitch,.7); // look down into the corridors so the walls don't hide the wizard
+  CAVE.lamp.position.set(P.pos.x,2.2,P.pos.z);
+  if(B.state!=='field'||CAVE.busy)return;
+  const [,ty]=caveTile(P.pos.x,P.pos.z);
   if(ty>=CAVE.exitRow)exitCave();
   if(ty<=CAVE.chamberRow&&!CAVE.found){CAVE.found=true;toast('The deepest chamber<small>The end of the cave, for now</small>')}
-  const sw=moving?Math.sin(CAVE.walk):0;
-  wiz.position.copy(CAVE.pos);wiz.position.y=moving?Math.abs(Math.cos(CAVE.walk))*.08:Math.sin(t*2)*.015;wiz.rotation.y=CAVE.face;
-  armL.rotation.x=sw*.6;armR.rotation.x=-sw*.5;cape.rotation.x=moving?.16+Math.abs(sw)*.06:.03;
-  CAVE.lamp.position.set(CAVE.pos.x,2.2,CAVE.pos.z);
-  const tgt=CAVE.pos.clone().setY(1.2);
-  camera.position.set(tgt.x+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,tgt.y+Math.sin(cam.pitch)*cam.dist,tgt.z+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist);
-  camera.lookAt(tgt);
-  if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.remove('on');
 }

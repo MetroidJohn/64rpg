@@ -27,8 +27,8 @@ function startBattle(){
   wipe(()=>{
     clearGolems();flattenAt(P.pos.x,P.pos.z);
     const n=1+(Math.random()*3|0);B.count=n;const fwd=new V(Math.sin(P.face),0,Math.cos(P.face));
-    for(let i=0;i<n;i++){const d=fwd.clone().applyAxisAngle(new V(0,1,0),(i-(n-1)/2)*.6);const pos=P.pos.clone().addScaledVector(d,rnd(6.5,8.5));collide(pos,1);
-      const ty=B.forceType||['moth','cat','sapling','orc'][Math.random()*4|0];const g=spawnGolem(ty,pos);g.face=Math.atan2(-d.x,-d.z);burst(pos.clone().setY(.6),0xc9b6ff,14,3)}
+    for(let i=0;i<n;i++){const d=fwd.clone().applyAxisAngle(new V(0,1,0),(i-(n-1)/2)*.6);const pos=P.pos.clone().addScaledVector(d,rnd(6.5,8.5));collide(pos,1);if(CAVE.on)caveSpawn(pos,i);
+      const ty=B.forceType||(CAVE.on?CAVE_TYPES:['moth','cat','sapling','orc'])[Math.random()*(CAVE.on?CAVE_TYPES.length:4)|0];const g=spawnGolem(ty,pos);g.face=Math.atan2(-d.x,-d.z);burst(pos.clone().setY(.6),0xc9b6ff,14,3)}
     cam.yaw=P.face+Math.PI;B.turn=0;
     toast(n===1?'A creature ambushes you!':n+' creatures ambush you!');
     later(1.2,playerTurn);

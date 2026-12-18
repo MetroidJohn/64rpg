@@ -14,7 +14,8 @@ function hRaw(x,z){return vnoise(x/24+3.1,z/24-7.7)*1.7+vnoise(x/9-2.3,z/9+5.4)*
 /* level clearings: [x, z, flat radius, blend radius, height] */
 const CLEARINGS=[[0,0,10,17,0]];
 function clearing(x,z,r0,r1,h){CLEARINGS.push([x,z,r0,r1,h===undefined?hBase(x,z):h])}
-function hBase(x,z){let h=hRaw(x,z);for(const c of CLEARINGS){const w=1-smooth01(c[2],c[3],Math.hypot(x-c[0],z-c[1]));if(w>0)h+=(c[4]-h)*w}return h+mountainH(x,z)}
+function hBase(x,z){if(x>500)return 0; // the cave, far east of the field, is flat
+  let h=hRaw(x,z);for(const c of CLEARINGS){const w=1-smooth01(c[2],c[3],Math.hypot(x-c[0],z-c[1]));if(w>0)h+=(c[4]-h)*w}return h+mountainH(x,z)}
 /* past the mountain line the ground climbs into rocky slopes; a notch stays low at the cave mouth */
 function mountainH(x,z){const d=boundSigned(x,z);if(d<-1.5)return 0;
   const notch=smooth01(2.5,8,Math.hypot(x-CAVE_AT.x,z-CAVE_AT.z));
